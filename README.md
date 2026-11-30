@@ -10,7 +10,7 @@ Math 221 (Advanced Matrix Computations), UC Berkeley, Fall 2026. Neel Dankar and
 
 - Code, experiments, results and checks are final: results commit `4ceaac1`, code commit `5a73f57`.
 - A fourth outside review is done, and its fixes are in (`b5de572`).
-- Progress report: Dec 4.
+- Progress report: Dec 4. Slides: [`docs/progress_report_dec4.pdf`](docs/progress_report_dec4.pdf).
 - Final presentation: Dec 15.
 - Written report and code due Dec 18. The report is in progress in [`report/`](report).
 
@@ -157,7 +157,7 @@ cannot check the stamps and says so (WARN).
 | [`notes/references.md`](notes/references.md) | The reference list, built from the citations in this README and in `proofs.md` |
 | [`plan/`](plan) | `README.md` (chunk index, the loop, conventions) and the spec of every chunk (`cNN_*.md`): goal, method, expected results with tolerances; `c12_report.md` is the spec for the report |
 | [`report/`](report) | The written report (in progress); [`README.md`](report/README.md) has the outline |
-| [`docs/`](docs) | The README figure (`game.png`) and the script that draws it (`make_readme_figure.py`) |
+| [`docs/`](docs) | The README figure (`game.png`), the script that draws it (`make_readme_figure.py`), and the Dec 4 progress slides (`progress_report_dec4.pdf`) |
 
 ## How it was checked
 
