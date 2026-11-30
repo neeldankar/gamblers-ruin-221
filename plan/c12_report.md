@@ -26,7 +26,7 @@ proved, cited, or labelled as measured.
   4. Iterative solvers: CG against its bound, finite termination for b = 1, preconditioners, the SOR 3/4 law (a theorem: proofs section 10),
      the FFT solver (chunks 3, 5, 6).
   5. **Main result: accuracy of tiny probabilities** (chunks 4 and 7): cond_i = 2 E[T | event], normwise
-     stopping fails (a residual test bounds absolute, not relative, error), the three fixes, and the structured condition number explaining GTH.
+     stopping fails (a residual test bounds absolute, not relative, error), the three fixes, and the structured condition number (1.22 N at the tiny entry) beside GTH's measured error (at most 0.43 N u, N <= 640); no stability theorem is claimed.
   6. Applications: ICM error (chunk 8), four players (chunk 9), optional extras (chunk 10).
   7. What is ours, what was already published (cite), what is measured, and what is conjecture (the N^-4 rate;
      the closed form of its coefficient).
@@ -42,7 +42,7 @@ proved, cited, or labelled as measured.
 Build the final deck in the Claude Project chat (Slides artifact) from the figures and the report's numbers, so
 you can edit it yourself. Ask Ming Gu for the time limit if it has not been announced. A good shape for about
 12 minutes: problem (1 slide), the matrix and its exact spectrum (1), solvers predicted vs measured (2), the
-tiny-probability problem (2), the fixes and why GTH works (2), applications (1), conclusions (1).
+tiny-probability problem (2), the fixes and GTH's measured accuracy (2), applications (1), conclusions (1).
 
 ## Done when
 

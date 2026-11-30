@@ -301,6 +301,10 @@ hashes, and `figures/f07_structured.png` and `figures/f07_baselines.png`.
 
 ## Math to record (append to `notes/proofs.md` as sections 7, 8 and 9)
 
+Superseded: the current text is `notes/proofs.md`, sections 7 to 9. What follows is the chunk 7b version, kept for
+the record. Changed since: GTH's "0.42 N u" is "at most 0.43 N u (0.424 at N = 80), a measurement"; refinement is
+correctly rounded "with a direct inner solve"; the formula of section 7 is credited to Higham and Higham (1992).
+
 ### 7. The structured condition number
 
 Describe the M-matrix by its off-diagonal weights w_ij = -a_ij >= 0 (each ordered pair separately), its row sums

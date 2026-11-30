@@ -23,11 +23,12 @@ This chunk builds and measures three fixes:
 
 1. **Componentwise stopping.** Stop CG when the Oettli-Prager backward error of the true residual is below a
    tolerance. MIC(0)- and AMG-preconditioned CG reach omega <= 1e-14 (90 u) at every N up to 1280. Plain CG
-   does up to N = 640, but its smallest reachable omega grows with N (e07_floor: about 10 u at N = 80, 190-310 u
-   at N = 1280, machine dependent), so at N = 1280 it stalls above the tolerance. For N >= 160, where default
-   CHOLMOD is supernodal, every converged run ends 2.2 to 5.0 times closer to the stored solution than the default
-   CHOLMOD solve (Mac: 2.9e-14 against 9.1e-14 at N = 160, 3.0e-13 against 1.5e-12 at N = 640, plain CG), and the
-   AMG run at N = 160 11 times closer, for 1.25 to 1.9 times the iterations of the usual rtol 1e-10 rule. For
+   does up to N = 640, but its smallest reachable omega grows with N (e07_floor: about 10 u at N = 80 and 312 u
+   at N = 1280 in the final run; other orders of additions and machines gave 150 to 310 u, outside check), so at N = 1280 it stalls above the tolerance. For N >= 160, where default
+   CHOLMOD is supernodal, ten of the eleven converged runs end 2.2 to 5.0 times closer to the stored solution than
+   the default CHOLMOD solve (Mac: 2.9e-14 against 9.1e-14 at N = 160, 3.0e-13 against 1.5e-12 at N = 640, plain
+   CG), and the eleventh (AMG, N = 160) 11 times closer, for 1.35 to 1.9 times the iterations of the usual rtol
+   1e-10 rule (1.25 to 1.9 over all sizes). The factor depends on the rounding history: one machine, one run. For
    N <= 80 both errors are a few ulps of the reference and their ratio is noise (0.18 to 44 over the 12 runs; 5 of
    them end farther than the direct solve). That is the size of the own error
    of the most accurate direct solves (band Cholesky, simplicial CHOLMOD), not better: CHOLMOD's default from
@@ -36,11 +37,15 @@ This chunk builds and measures three fixes:
 2. **Iterative refinement with the compensated residual of the ideal system.** 6N A and 6N b are integers that stand for the ideal system,
    so b - A x computed from them with error-free transformations is the residual of the true problem, not of
    the stored one. Refinement therefore removes the data error as well as the solver error: two steps after a
-   direct solve (or 3 to 4 with a sloppy rtol 1e-6 CG inner solve) give every entry correctly rounded in every
-   tested case: error 0 against exact rationals for N <= 80, and within half an ulp at N = 160 to 1280 by exact
-   integer residuals (chunk 7b). The 4u stopping test is not a proof of that.
+   direct solve give every entry correctly rounded in every tested case: error 0 against exact rationals for
+   N <= 80, and within half an ulp at N = 160 to 1280 by exact integer residuals (chunk 7b). With a sloppy rtol
+   1e-6 CG inner solve (3 to 4 steps) the result is correctly rounded for N <= 80. For N >= 160 it is not always:
+   in 4 of the 8 runs it differs from the direct-refined vector by one unit in the last place at some entries
+   (`e07_fixes.csv`, max_rel_err_in_u 1.1 to 2.0; outside check with exact residuals: 2 to 187 entries, each
+   within 0.501 ulp of the true value). The 4u stopping test is not a proof of correct rounding.
 3. **GTH elimination.** Compute each pivot as (row sum) + (minus the off-diagonals) instead of by subtraction.
-   Every entry comes out to 0.2 to 0.4 N u of the true probability (34 u at N = 80, 200 u at N = 640) against
+   Every entry comes out within 0.19 to 0.43 N u of the true probability (measured, not a bound: 34 u at N = 80,
+   200 u at N = 640) against
    0.065 to 0.13 N^2 u for CHOLMOD (Mac), most of which is the data term. GTH is also nearly immune to the
    rounding of 1/6: storing 1/6 low
    scales the off-diagonals, the row sums and b by the same factor (up to a rounding of size u in a few row
@@ -57,7 +62,8 @@ worst case moves entry i by eps kappa_i, kappa_i = (A^-1 v)_i / x_i with v_i = b
 it; the reviewer's direction A + eps (HA - AH) alone gives N - 3), but it is a factor 0.32 N below the
 componentwise number. Random perturbations move the tiny entry by an rms of 0.78 to 1.14 eps (N = 10 to 640, still
 growing slowly; the largest of 20 draws over all states was 1.5 to 3.1 eps) and symmetric ones by about log N
-(17.4 at N = 640). GTH's measured error is at most 0.42 N u at every entry, far below cond_i u, which is what this
+(17.4 at N = 640). GTH's measured error is at most 0.43 N u at every entry (N = 20 to 640; the largest, 0.424 N u, at N = 80), far
+below cond_i u, which is what this
 parametrization suggests; but entry by entry it reaches 7 kappa_i u (N = 320), so we do not claim a stability
 theorem in the structured sense.
 
@@ -129,9 +135,10 @@ check_every, iters_rtol_1e10, maxiter, min_omega, min_omega_in_u, k_at_min, k_at
 final_omega_in_u, max_x_corner_ratio, max_x_inf_ratio`. The last two come from a second run,
 `gr.krylov.cg(A, b, rtol=0.0, M=M, maxiter=4 * k10)` from x0 = 0 with a callback on every iterate:
 max_x_corner_ratio = max_k |x_k[tiny]| / x_ref[tiny] and max_x_inf_ratio = max_k max |x_k| / max |x_ref|, tiny =
-(1, 1, N-2), x_ref = the CHOLMOD nesdis solve. Greenbaum (1997): rounding in the recursively updated residual grows
-with the largest iterate, so an iterate that overshoots at the corner can explain plain CG's componentwise floor;
-these two columns test that (review 2, question 4). One run, no timing repeats.
+(1, 1, N-2), x_ref = the CHOLMOD nesdis solve. Greenbaum (1997) bounds the normwise gap between the true and the recursively updated residual by the largest
+iterate; these two columns record how far the iterates overshoot (review 2, question 4). They do not explain plain
+CG's componentwise floor: with the same overshoot another order of additions changes the floor by a factor of 2,
+and for N <= 320 the floor sits at interior states (outside check). The floor is unexplained. One run, no timing repeats.
 
 Figures: `figures/f07_accuracy.py`, two panels: (a) error at the tiny entry against the true probability vs N
 for direct, gth, ir_direct, cg_componentwise (tol 1e-14) and cg (rtol 1e-10), log-log, with the data-term line
@@ -157,17 +164,17 @@ e07_baselines, and the Project chat's Linux recomputations.
 | Check | Expected | Tolerance | Kind |
 |---|---|---|---|
 | ir_direct, ir_cg_mic0, ir_cg_amg vs exact (N <= 80) | max_rel_err 0 (correctly rounded) | at most 2 u | FAIL |
-| ir_* agree with each other, N >= 160 | identical or 1 ulp | at most 4 u | FAIL |
+| ir_cg_* within 1 ulp of ir_direct, N >= 160 (not a test of correct rounding) | identical or 1 ulp apart (final run: 4 of 8 runs differ, 1.1 to 2.0 u) | at most 4 u | FAIL |
 | ir_direct steps | 2 | at most 3 | WARN |
 | ir_cg_mic0 and ir_cg_amg steps | 3 (N <= 320), 4 (N >= 640) | at most 8 | WARN |
-| gth max_rel_err_in_u | 8 (20), 12 (40), 25 (60), 34 (80), 46 (160), 60 (320), 200 (640): 0.19-0.42 N | below N; above 10 N is FAIL | WARN/FAIL |
+| gth max_rel_err_in_u | 8 (20), 12 (40), 25 (60), 34 (80), 46 (160), 60 (320), 200 (640): 0.19-0.43 N (measured, not a bound) | below N; above 10 N is FAIL | WARN/FAIL |
 | direct max_rel_err_in_u / N^2 (against the true probability; mostly the data term, 0.097) | Mac: 0.065 for N >= 160, 0.09-0.13 for N <= 80 (37, 190, 428, 848 u at N = 20, 40, 60, 80); the Linux reference had 39, 267, 431 u at N = 20, 60, 80 (CHOLMOD's own part differs by machine) | in [0.02, 0.2] | WARN |
 | direct err_vs_stored_tiny (the solver's own error) | Mac: +3.8e-16 (20), -4.0e-15 (40), -8.8e-15 (60), -2.5e-14 (80), +9.1e-14 (160), +3.7e-13 (320), +1.5e-12 (640), +5.7e-12 (1280): +0.032 N^2 u for N >= 160, opposite in sign to the data term; either sign for N <= 80. Linux reference: -1.1e-14 (80), about +0.05 N^2 u for N >= 160 | absolute value below 0.2 N^2 u | WARN |
 | data_term_tiny | as in chunk 4b: -6.895e-14 (80), -2.7592e-13 (160), -1.1038e-12 (320), -4.4153e-12 (640), -1.7661e-11 (1280) | 1e-3 relative | FAIL |
 | gth beats direct (true probability), N >= 80 | by a factor growing with N: 25 (80), 37 (160), 112 (320), 133 (640) on the Mac (13 at N = 80 on Linux) | gth smaller at every N >= 80 | WARN |
 | cg rtol 1e-10, kind none: rel_err_tiny | 5e-8 (60), 6.8e-7 (160), 1.4e-5 (640) | as in chunk 4 | WARN |
 | cg_componentwise tol 1e-14: rel_err_tiny (true probability) | 4e-14 to 6e-14 (60), 3e-13 (160), 5e-12 (640): at N >= 160 this is the data term | below cond_tiny * tol | FAIL |
-| cg_componentwise tol 1e-14: err_vs_stored_tiny, N >= 160, converged runs only | 0.05-0.46 of the direct solver's (Mac): none 2.9e-14, 8.0e-14, 3.0e-13; mic0 3.5e-14, 1.0e-13, 6.8e-13, 2.6e-12; amg 4.6e-15, 1.5e-13, 6.2e-13, 1.9e-12 (N = 160, 320, 640, 1280) | below the direct solver's err_vs_stored_tiny at the same N | WARN |
+| cg_componentwise tol 1e-14: err_vs_stored_tiny, N >= 160, converged runs only | 0.09-0.46 of the direct solver's (Mac, final run): none 2.9e-14, 8.0e-14, 3.0e-13; mic0 3.5e-14, 1.0e-13, 6.8e-13, 2.6e-12; amg 8.0e-15, 1.7e-13, 6.0e-13, 2.0e-12 (N = 160, 320, 640, 1280) | below the direct solver's err_vs_stored_tiny at the same N | WARN |
 | cg_componentwise iterations / cg rtol 1e-10 iterations, converged runs only | none 1.25-1.49, mic0 1.36-1.90, amg 1.38-1.86 | in [1.1, 2.5] | WARN |
 | cg_componentwise tol 1e-14 converged | mic0 and amg at every N up to 1280; none up to N = 640 (not at 1280: see e07_floor) | | WARN |
 | ir_direct seconds minus direct seconds at N = 640 | about 0.06 s (factor 1.3 s, Mac) | under 50% of the factor time | WARN |
@@ -189,7 +196,7 @@ e07_baselines, and the Project chat's Linux recomputations.
 | e07_floor, mic0 and amg: min_omega_in_u | at most 90 at every N (they reach tol 1e-14 in e07_fixes) | | FAIL |
 | e07_floor, none: k_at_min_over_k10 | 1.40, 1.45, 1.49, 1.61, 1.54 (Linux) | in [1, 3.5]; above 3.5 means maxiter cut the run before the floor | WARN |
 | baselines, stored-system methods: true_err_tiny - own_err_tiny | = data_term_tiny (-4.270e-15 at N = 20 ... -4.4153e-12 at 640, -1.7661e-11 at 1280) | 1e-3 relative | FAIL |
-| baselines, ir_direct: max_true_err_in_ulp, every N up to 1280 | at most 0.5 (correctly rounded; 0.500 in the Project chat's independent refinement) | 1e-6 | FAIL |
+| baselines, ir_direct: max_true_err_in_ulp, every N up to 1280 | at most 0.5 (correctly rounded; 0.500 in an independent refinement, outside check) | 1e-6 | FAIL |
 | baselines, cholmod_default own_err_tiny against e07_fixes direct err_vs_stored_tiny, N >= 160 | equal (same solve, two ways of measuring: exact integers here, x_ref there) | 2% | FAIL |
 | baselines, gth max_true_err_in_u against e07_fixes gth max_rel_err_in_u | equal | 1.5 u or 2%, whichever is larger | FAIL |
 | baselines, cholmod_default own_err_tiny | equals cholmod_simplicial for N <= 80 and cholmod_supernodal for N >= 160 (that switch is the sign flip between 80 and 160) | 1e-9 relative | WARN |

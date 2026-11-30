@@ -22,7 +22,7 @@ N = 300, modeled by a sextic in x = A/N, y = B/N (28 monomials). Facts to confir
 
 1. cond(X) = 1.684e7, so X^T X has condition 2.84e14. The normal equations give coefficients that differ
    from the SVD's by 6e-8 to 6e-6 (relative), QR by 2e-13 to 2e-10 (machine dependent; against an
-   extended-precision solve the SVD is no more accurate than QR), yet all three fitted curves agree to 1e-9:
+   extended-precision solve the SVD is no more accurate than QR), yet all three fitted curves agree to about 1e-9 (1.05e-9 at most):
    the coefficient error lies along directions X barely sees. Coefficients are ill-determined; the fit is not.
 2. The sextic fits the ratios R_321 and R_312 with largest residual 5.6e-6 and 6.7e-6 (as a relative error of
    the probability the largest misfit is 2.1e-4 and 2.3e-4, at (1, 1, 298) where R = 0.015), and each two
@@ -40,9 +40,10 @@ busts, the two survivors play biased two-player ruin. Facts to confirm:
    -(1/3) sqrt(s_a s_b)/(s_a + s_b) and the same (real, positive) eigenvalues. pi_max/pi_min = 2^(N-3),
    so pi itself overflows from N = 1026 on: build S from log pi.
 2. lambda_min(S) decreases to the Gershgorin bound 1 - 2(0.15713 + 0.16330 + 0.16496) = 0.0292172 and
-   cond2(S) stays near 51: the drift makes the chain easy.
-3. **The trap.** CG on S converges in about 75 steps at every N, but its answer mapped back by D^{-1/2}
-   is wrong where pi is small (error 0.33 at N = 80 and about 1 at N = 160 for P(strongest wins)): CG
+   cond2(S) rises to about 51 (24.1 at N = 20, 50.6 at N = 320): the drift makes the chain easy.
+3. **The trap.** CG on S meets its stopping test in 61 to 80 steps (N = 40 to 320; 74 for P(strongest wins) at
+   N = 80 to 320), but its answer mapped back by D^{-1/2} is wrong where pi is small (maximum error relative to the
+   largest value of the solution: 0.33 at N = 80 and 1.00 at N = 160 and 320 for P(strongest wins)): CG
    controls the residual in a norm that does not see those states. GMRES on A takes 59 to about
    820 steps but is accurate (below 3e-9). A direct solve of S mapped back is accurate too (2e-14): in exact
    arithmetic Gaussian elimination with a fixed pivot order commutes with a diagonal similarity scaling (bitwise in

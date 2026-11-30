@@ -21,15 +21,17 @@ confirm with numbers:
    the 2nd- and 3rd-place errors cancel. Every ICM equity error is a second-place error.
 2. The ICM **overrates short stacks and underrates big stacks** (sign checked at every state).
 3. The error **does not vanish as N grows**: at fixed proportions the exact probabilities converge (at
-   rate N^-4, as Diaconis and Ethier conjecture: arXiv:2011.07610v2, Conjecture 4.2(b); their Table 9 uses the same
+   rate N^-4, as Diaconis and Ethier conjecture: arXiv:2011.07610, Conjecture 4.2(b) in version 2; their Table 9 uses the same
    2:3:5 stacks) to a limit that differs from the ICM.
 4. **Relative** error explodes where probabilities are tiny: from (N-2, 1, 1) the exact P(leader busts
    first) is about 9.12/N^3, the ICM says 2/(N(N-1)), so the ICM is too large by the factor 2 N^2/(9.12 (N - 1)), about N/4.56 (max_rel_err_p3 is that factor minus 1: 5.806 at N = 30). (Diaconis and Ethier, section 2.7, Remark 2, already note the two are of different orders, 1/N^3 against 1/N^2.)
 
 Prior work for the maximum: the Wikipedia page "Independent Chip Model" (section "Comparison to gambler's
 ruin") already states that 25/87/88 at N = 200 gives the largest probability difference (0.0360) and the
-largest equity difference ($0.36). Ours: the scan over N (0.0359 to 0.0361 at N = 30 to 480; not monotone in
-N: 0.0343 at N = 13 in the reviewers' scans), the sign pattern at every state, and the equity identity.
+largest equity difference ($0.36). Ours: the values at five sizes (0.03589 to 0.03605 at N = 30, 60, 120, 240,
+480, increasing over these five; over every N the maximum is not monotone: 0.0343 at N = 13, outside scan) and the
+sign pattern at every state of those sizes. The equity identity follows at once from first place being exact in
+the ICM, which is known (Diaconis and Ethier).
 
 ## What to build (the tests import exactly these names)
 
@@ -106,14 +108,15 @@ fixed proportions, and the nonzero limiting error.
 
 Why fourth order: the six-neighbor stencil is isotropic to fourth order (z^m is discrete harmonic on
 the triangular lattice for m <= 5), so for these harmonic probabilities the local error is O(h^6) and
-the global error O(N^-4). The rate is Diaconis and Ethier's Conjecture 4.2(b) (they call the convergence surprising and test it with one comparison at N = 300); we measure orders 3.96 to 4.03 for all six orders at N = 80 to 640. The isotropy argument is our heuristic explanation, not a proof.
+the global error O(N^-4). The rate is Diaconis and Ethier's Conjecture 4.2(b) (they call the convergence surprising and test it with one comparison at N = 300); the local argument (in the Taylor expansion of a harmonic function the second and fourth order terms of the one-step error vanish, so it starts at the sixth derivative) is Denisov and Wachtel's Lemma 7; with their Green function bounds it proves the rate N^-3 only (their Proposition 5), and they say it is unclear to them which rate is right. We measure orders 3.96 to 4.00 for all six orders at N = 80 to 320 (`e08_limit.csv`); at N = 640 the differences are at rounding level (3.98 to 4.03).
 
 ## Red flags (bring these to the Project chat)
 
 - Any P_ICM(1st) different from x/N, or identity_max_dev above 1e-10: the order labels are mixed up
   (the most common bug: reading "ijk" as i wins).
 - A short stack underrated anywhere, or a big stack overrated.
-- max_abs_err_p2 decreasing in N, or obs_order near 2 (that would mean a wrong stencil or boundary).
+- max_abs_err_p2 decreasing over the five sizes run (a change from the final run; over every N the maximum is not
+  monotone), or obs_order near 2 (that would mean a wrong stencil or boundary).
 - The Wikipedia exact row off by more than print precision: check that player 1's stack is listed first.
 
 ## Done when

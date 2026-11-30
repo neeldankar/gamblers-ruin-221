@@ -1,6 +1,6 @@
 # Chunk 11: final report
 
-Results: `results`; code at git 5a73f57; HEAD 5a73f57; generated 2026-11-14T22:25:21.
+Results: `results`; code at git 5a73f57; HEAD 79fe27e; generated 2026-11-29T18:25:10.
 
 ## Summary
 
@@ -24,14 +24,14 @@ FLAG lines are the chunk specs' red-flag checks (not counted as FAIL).
 
 | Check | Expected | Observed | Status |
 |---|---|---|---|
-| every experiment exits 0 | yes | 21 of 21 full runs at git 5a73f57 exit 0 | PASS |
+| every experiment exits 0 | yes | 21 of 21 full runs with the code at git 5a73f57 exit 0 (stamped 5a73f57) | PASS |
 | every check script: no FAIL lines | all PASS or WARN | 0 FAIL lines | PASS |
 | WARN lines | only timing rows and rows the chunk specs mark as machine-dependent | 1 WARN lines, listed below for review | WARN |
-| one git hash across all CSVs | yes | 34 CSVs, hashes ['5a73f57'] | PASS |
-| CSV hashes equal the code hash (last commit that touched gr/ or experiments/) | yes | code at git 5a73f57; CSV hashes ['5a73f57'] | PASS |
+| one git hash across all CSVs | yes (one code hash: stamps at different commits with the same gr/ and experiments/ count as one) | 34 CSVs, stamped ['5a73f57'], code hashes ['5a73f57'] | PASS |
+| CSV hashes equal the code hash (last commit that touched gr/ or experiments/) | yes | code at git 5a73f57; CSV code hashes ['5a73f57'] (stamped ['5a73f57']) | PASS |
 | total run time | 2-4 h (sum of the chunk compute times with 5 repeats) | 1.33 h | WARN |
 | peak memory | under 4 GB without chunk 9's `--big` | 6292 MB (e04_errors); e02_direct_big (not counted): 6441 MB | WARN |
-| results equal to the per-chunk runs | fill counts, iteration counts and errors identical or within the per-chunk tolerances; only times move (the values are judged by the per-chunk check scripts, which run on these CSVs; this row lists what moved, for the Project chat) | 4 columns changed by more than 1e-12; see the changes table (for review in the Project chat) | WARN |
+| results equal to the per-chunk runs | fill counts, iteration counts and errors identical or within the per-chunk tolerances; only times move (the values are judged by the per-chunk check scripts, which run on these CSVs; this row lists what moved, for the Project chat) | 4 columns changed by more than 1e-12; see the changes table (for review by the authors) | WARN |
 | no row missing against the baseline run | yes | no rows or CSVs removed | PASS |
 | CSVs match the run manifest | every CSV listed for the latest successful run of each experiment exists with the recorded sha256; unlisted CSVs are named (WARN) | 34 CSVs listed for 22 experiments; all present with the recorded sha256 | PASS |
 

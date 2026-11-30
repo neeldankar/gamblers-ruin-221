@@ -1056,3 +1056,39 @@ Spec: plan/c11b_review3_fixes.md, part B. The full rerun is Neel's (never `run_a
   30000, a multiple of 10, 5 and 1), and the two tests in tests/c07_fixes converge on a check point.
 - `pytest -q`: 521 passed, 43 skipped. B6 says 42 skipped, but the opt-in pipeline test is parametrized over the
   experiments, so e09_cone adds one skipped case (20 to 21). All 43 skips are that pipeline test.
+
+## Checkpoint 4 review fixes: texts and check_all (Nov 26)
+
+A fourth outside review (six reviewers, a synthesis, then a second check of the synthesis) read everything at
+79fe27e: 0 Critical, 8 Major, no headline number wrong. This commit applies the text fixes as one patch, written
+and tested in the Project chat. Nothing under gr/ or experiments/ changes, so the code hash stays 5a73f57 and the
+committed CSVs stay valid: no rerun.
+
+- M1. Refinement with a CG inner solve is not always correctly rounded for N >= 160: in 4 of the 8 runs it differs
+  from the direct-refined vector by one ulp at some entries. The texts now restrict "correctly rounded" to the
+  direct inner solve, and the check row is renamed "ir_cg_* within 1 ulp of ir_direct".
+- M2. check_all compared the stamped hash (HEAD at the run) with the code hash (last commit that touched gr/ or
+  experiments/), so a rerun at any later commit failed three rows. check_all now maps every stamp to its code hash
+  (code_hash_at). Without git history the hash rows and the two baseline rows are WARN. gr/runlog.py is unchanged
+  on purpose: changing it would change the code hash and force a full rerun. Tested in the Project chat: a clone
+  one commit past the results (exit 0), a rerun of e01 at that commit (exit 0; the old script exits 1 there), a
+  copy without .git (exit 0, WARN rows), a dirty gr/ and a new commit in gr/ (both exit 1, as they should).
+- M3. "Twice the expected game length" is now "twice the expected number of rounds until the first bust".
+- M4. GTH's "below 0.42 N u" is now "at most 0.43 N u (the largest, 0.424 N u, at N = 80): a measurement, not a
+  bound". The check and test limits are unchanged.
+- M5. Diaconis and Ethier (arXiv version 3, section 2.2) already note the sparsity and report a direct solve at
+  N = 3200 by L. Ying: credited in the README.
+- M6. The local argument for the N^-4 rate is Denisov and Wachtel's Lemma 7: credited in c08.
+- M7. Varga 1959 covers the SOR inequalities for every ordering: credited in the README, c05 and proofs.md. "Not
+  found" now names what was not found (the cubic, the optimality of Young's omega, the exponent 3/4) and where.
+- M8. The structured condition number formula is Higham and Higham 1992, eq. (3.4): credited.
+- SOR proof (notes/proofs.md, section 10): three gaps closed (normality shown directly, irreducibility of M, the
+  simplicity of +q^(3/2) and -q^(3/2)); part 6 lists all six colour orders; the theorem is stated for N >= 4.
+- Numbers that exist only in reviewers' runs are marked "outside check" in place of new CSV columns.
+- README: ranges in place of single numbers for CG, SOR and the condition numbers; what the reproduce commands
+  overwrite; "every check passes" in place of "0 failed checks".
+
+Not done, still open: the expected-results tables with stale timings (c02, c03, c06, c11), test renames, figure
+label fixes, a reference list, and new CSV columns for the outside-check numbers (the true N^3 x_tiny, the
+three-player N = 561 fill, an exact least-squares solve, an ICM scan over every N). Still to read: Young 1971
+ch. 13, Adams and Jordan 1986, Rohn 1989, the Alfa-Xue-Ye papers.

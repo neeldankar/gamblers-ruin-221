@@ -108,10 +108,11 @@ def run_checks(fx, st, fft, fl, bl):
                 if len(d) else "no rows",
                 status(len(d) > 0 and (d["max_rel_err"] <= 2 * U).all(), "FAIL", len(d) > 0)))
 
-    # 2. ir_* agree with each other at N >= 160 (the reference there is ir_direct itself)
+    # 2. ir_cg_* within 1 ulp of ir_direct at N >= 160 (the reference there is ir_direct itself). This is not a
+    # test of correct rounding: with a CG inner solve some entries land on the neighbouring float (review 4, M1).
     d = fx[fx["method"].isin(["ir_cg_mic0", "ir_cg_amg"]) & (fx["N"] >= 160)]
-    out.append(("ir_* agree with each other, N >= 160 (ir_cg_* vs ir_direct, the reference)",
-                "identical or 1 ulp; at most 4 u",
+    out.append(("ir_cg_* within 1 ulp of ir_direct, N >= 160 (not a test of correct rounding)",
+                "identical or 1 ulp apart; at most 4 u",
                 (", ".join(f"N={r.N} {r.method}: {r.max_rel_err_in_u:.2g} u" for r in d.itertuples())) if len(d)
                 else "no rows (N >= 160 not run)",
                 status(len(d) > 0 and (d["max_rel_err"] <= 4 * U).all(), "FAIL", len(d) > 0)))
@@ -133,7 +134,7 @@ def run_checks(fx, st, fft, fl, bl):
     over_10n = d[d["max_rel_err_in_u"] > 10 * d["N"]]
     kind = "FAIL" if len(over_10n) else "WARN"
     out.append(("gth max_rel_err_in_u",
-                "8 (20), 12 (40), 25 (60), 34 (80), 46 (160), 60 (320), 200 (640): 0.19-0.42 N; below N; above 10 N "
+                "8 (20), 12 (40), 25 (60), 34 (80), 46 (160), 60 (320), 200 (640): 0.19-0.43 N (measured, not a bound); below N; above 10 N "
                 "is FAIL",
                 ", ".join(f"N={r.N}: {r.max_rel_err_in_u:.1f} u ({r.max_rel_err_in_u / r.N:.2f} N)" for r in d.itertuples())
                 if len(d) else "no rows",
@@ -411,7 +412,7 @@ def baseline_checks(fx, bl):
     # ir_direct within half an ulp
     d = m("ir_direct")
     out.append(("baselines, ir_direct: max_true_err_in_ulp, every N up to 1280",
-                "at most 0.5 (correctly rounded; 0.500 in the Project chat's independent refinement); 1e-6",
+                "at most 0.5 (correctly rounded; 0.500 in an independent refinement, outside check); 1e-6",
                 ", ".join(f"N={r.N}: {r.max_true_err_in_ulp:.6f}" for r in d.itertuples()) if len(d) else "no rows",
                 status(len(d) > 0 and bool((d["max_true_err_in_ulp"] <= 0.5 + 1e-6).all()) and d["N"].max() >= 1280,
                        "FAIL", len(d) > 0)))

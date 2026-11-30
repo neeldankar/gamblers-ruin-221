@@ -6,8 +6,13 @@ plan/c11_final_run.md, every WARN, FAIL and FLAG line, the run log (DIR/run_all_
 and a table of changes against the CSVs committed at --baseline. That table is not judged here: the Project chat
 reviews it. Only rows (or whole CSVs) missing against the baseline are a FAIL.
 
-The CSVs carry the code hash: the last commit that touched gr/ or experiments/ (plus "-dirty" under the rule of
-gr.runlog.git_hash). HEAD can be a later commit (the results commit), so the hash rows compare with the code hash.
+gr.runlog.git_hash stamps every CSV row with HEAD at the time of the run (plus "-dirty" if gr/ or experiments/ had
+uncommitted changes). HEAD can be later than the code: the results commit, a README commit, a fresh clone. So the
+hash rows map every stamp to its code hash, the last commit at or before it that touched gr/ or experiments/
+(code_hash_at), and compare that with the code hash of this checkout (code_hash). Results stamped at any commit
+with the same code pass, so a full or partial rerun at a later commit that left gr/ and experiments/ alone passes
+too. Without git history (a ZIP download) the hashes cannot be checked: those rows are WARN, not FAIL, and the
+manifest row still checks every CSV by sha256.
 The row "CSVs match the run manifest" checks DIR/run_all_manifest.json (written by experiments/run_all.py); it is
 SKIP when there is no manifest (results from before checkpoint 3).
 
@@ -20,6 +25,7 @@ Changes table rules:
     number of matched rows that differ. Changes above 1e-12 (or any differing text) are marked.
 """
 import argparse
+import functools
 import hashlib
 import importlib.metadata
 import io
@@ -59,9 +65,12 @@ def git(*args):
 
 def code_hash():
     """Short hash of the last commit that touched gr/ or experiments/, with "-dirty" if either has uncommitted
-    (or untracked) changes: the same rule as gr.runlog.git_hash, which stamps the CSVs."""
+    (or untracked) changes; "unknown" without git history. gr.runlog.git_hash, which stamps the CSVs, uses HEAD
+    instead: code_hash_at maps one to the other."""
     try:
         h = git("log", "-1", "--format=%h", "--", "gr", "experiments")
+        if not h:
+            return "unknown"
         if git("status", "--porcelain", "--", "gr", "experiments"):
             h += "-dirty"
         return h
@@ -74,6 +83,20 @@ def head_hash():
         return git("rev-parse", "--short", "HEAD")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+@functools.lru_cache(maxsize=None)
+def code_hash_at(stamp):
+    """The code hash of the commit a result was stamped at: the last commit at or before it that touched gr/ or
+    experiments/. A stamp that is "-dirty", "unknown", not a hash, or not a commit of this clone comes back
+    unchanged, so it never equals a clean code hash."""
+    stamp = str(stamp)
+    if not re.fullmatch(r"[0-9a-f]{4,40}", stamp):
+        return stamp
+    try:
+        return git("log", "-1", "--format=%h", stamp, "--", "gr", "experiments") or stamp
+    except (OSError, subprocess.CalledProcessError):
+        return stamp
 
 
 # ---------------------------------------------------------------- the per-chunk check scripts
@@ -108,21 +131,32 @@ def csv_hashes(results):
 
 def chunk11_rows(checks, log, hashes, commit, changes_flagged, missing_rows):
     """(check, expected, observed, status) for each row of the chunk 11 Expected results table.
-    commit is the code hash (see code_hash)."""
+    commit is the code hash (see code_hash). Stamped hashes are compared through code_hash_at. With no git
+    history (commit "unknown") a hash mismatch is WARN, not FAIL."""
     rows = []
+    no_git = commit == "unknown"
+    no_git_note = ("; no git history here (a ZIP download?), so the hashes cannot be checked: the manifest row "
+                   "checks the CSVs by sha256" if no_git else "")
     experiments = [p.stem for p in sorted((ROOT / "experiments").glob("e[0-9][0-9]_*.py"))]
 
-    bad = []
+    bad, other_code = [], []
     for name in experiments:
         if name not in log.index:
             bad.append(f"{name}: not in log")
             continue
         r = log.loc[name]
-        if r["exit_code"] != 0 or str(r["quick"]) != "False" or str(r["git_hash"]) != commit:
+        if r["exit_code"] != 0 or str(r["quick"]) != "False":
             bad.append(f"{name}: exit {r['exit_code']}, quick {r['quick']}, git {r['git_hash']}")
+        elif code_hash_at(r["git_hash"]) != commit:
+            other_code.append(f"{name}: git {r['git_hash']}")
+    if not no_git:
+        bad += other_code
+    stamps = sorted({str(log.loc[name, "git_hash"]) for name in experiments if name in log.index})
     rows.append(("every experiment exits 0", "yes",
-                 f"{len(experiments) - len(bad)} of {len(experiments)} full runs at git {commit} exit 0"
-                 + (f"; {'; '.join(bad)}" if bad else ""), "FAIL" if bad else "PASS"))
+                 f"{len(experiments) - len(bad)} of {len(experiments)} full runs with the code at git {commit} "
+                 f"exit 0 (stamped {', '.join(stamps) if stamps else 'nothing'})"
+                 + (f"; {'; '.join(bad)}" if bad else "") + no_git_note,
+                 "FAIL" if bad else ("WARN" if no_git else "PASS")))
 
     n_fail = sum(s == "FAIL" for c in checks for s, _ in c[3])
     crashed = [c[1] for c in checks if c[2] != 0 and not any(s == "FAIL" for s, _ in c[3])]
@@ -135,20 +169,28 @@ def chunk11_rows(checks, log, hashes, commit, changes_flagged, missing_rows):
                  f"{n_warn} WARN lines, listed below for review", "WARN" if n_warn else "PASS"))
 
     big_note = ""
-    checked = dict(hashes)
-    if BIG_NAME in checked and checked[BIG_NAME] != [commit]:
+    stamped = dict(hashes)  # {csv: the hashes its rows were stamped with (HEAD at the run)}
+    code_of = lambda hs: sorted({code_hash_at(h) for h in hs})  # noqa: E731
+    if not no_git and BIG_NAME in stamped and code_of(stamped[BIG_NAME]) != [commit]:
         big_note = (f"; {BIG_NAME}.csv left out: the e02 --big rerun was skipped, the file is from git "
-                    f"{', '.join(checked[BIG_NAME])}, and no check or figure reads it")
-        del checked[BIG_NAME]
-    all_hashes = sorted({h for hs in checked.values() for h in hs})
-    others = [f"{k} ({', '.join(v)})" for k, v in checked.items() if v != [commit]]
-    rows.append(("one git hash across all CSVs", "yes",
-                 f"{len(checked)} CSVs, hashes {all_hashes}" + (f"; not at {commit}: {', '.join(others)}" if others
-                                                                else "") + big_note,
-                 "PASS" if len(all_hashes) == 1 and "dirty" not in all_hashes[0] else "FAIL"))
+                    f"{', '.join(stamped[BIG_NAME])}, and no check or figure reads it")
+        del stamped[BIG_NAME]
+    all_stamps = sorted({h for hs in stamped.values() for h in hs})
+    all_hashes = code_of(all_stamps)
+    others = [f"{k} ({', '.join(v)})" for k, v in stamped.items() if code_of(v) != [commit]]
+    one = len(all_hashes) == 1 and "dirty" not in all_hashes[0]
+    rows.append(("one git hash across all CSVs", "yes (one code hash: stamps at different commits with the same "
+                 "gr/ and experiments/ count as one)",
+                 f"{len(stamped)} CSVs, stamped {all_stamps}, code hashes {all_hashes}"
+                 + (f"; not at {commit}: {', '.join(others)}" if others and not no_git else "") + big_note
+                 + no_git_note,
+                 "PASS" if one and not no_git else ("WARN" if no_git and "dirty" not in "".join(all_stamps)
+                                                    else "FAIL")))
+    equal = all_hashes == [commit] and "dirty" not in commit
     rows.append(("CSV hashes equal the code hash (last commit that touched gr/ or experiments/)", "yes",
-                 f"code at git {commit}; CSV hashes {all_hashes}",
-                 "PASS" if all_hashes == [commit] and "dirty" not in commit else "FAIL"))
+                 f"code at git {commit}; CSV code hashes {all_hashes} (stamped {all_stamps})" + no_git_note,
+                 "PASS" if equal and not no_git else ("WARN" if no_git and "dirty" not in "".join(all_stamps)
+                                                      else "FAIL")))
 
     main = log[log["script"].isin(experiments)] if len(log) else log
     hours = float(main["seconds"].sum()) / 3600 if len(main) else float("nan")
@@ -167,12 +209,14 @@ def chunk11_rows(checks, log, hashes, commit, changes_flagged, missing_rows):
     rows.append(("results equal to the per-chunk runs", "fill counts, iteration counts and errors identical or "
                  "within the per-chunk tolerances; only times move (the values are judged by the per-chunk check "
                  "scripts, which run on these CSVs; this row lists what moved, for the Project chat)",
+                 "not compared: the baseline CSVs are read from git history, and there is none here" if no_git else
                  f"{changes_flagged} columns changed by more than {TOLERANCE:g}; see the changes table "
-                 "(for review in the Project chat)", "WARN" if changes_flagged else "PASS"))
+                 "(for review by the authors)", "WARN" if changes_flagged or no_git else "PASS"))
 
     rows.append(("no row missing against the baseline run", "yes",
+                 "not compared: no git history here" if no_git else
                  "; ".join(missing_rows) if missing_rows else "no rows or CSVs removed",
-                 "FAIL" if missing_rows else "PASS"))
+                 "WARN" if no_git else "FAIL" if missing_rows else "PASS"))
     return rows
 
 

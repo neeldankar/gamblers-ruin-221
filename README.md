@@ -30,46 +30,56 @@ It is about 9.12 / N³, so 4.2 × 10⁻⁵ at N = 60 (the circle in the figure) 
 ## Main results
 
 1. **Tiny probabilities are not ill-conditioned.** The componentwise condition number of entry i is exactly
-   2 E[T | event], twice the expected game length given the event: 0.39 N² at the tiny entry, with no 1/x penalty.
+   2 E[T | event], twice the expected number of rounds until the first bust, given the event: 0.39 N² at the tiny
+   entry, with no 1/x penalty.
 2. **CG with the usual stopping test gets them wrong anyway.** Stopping at ‖r‖ ≤ rtol ‖b‖ bounds the absolute
    error, not the relative one: at N = 640 the tiny entry is off by 63% at rtol 10⁻⁶ and by 1.4 × 10⁻⁵ at
-   rtol 10⁻¹⁰, while the normwise error looks fine (1.6 × 10⁻⁹). At N = 1280 CG returns a negative probability.
-3. **Even exact solvers carry three separate errors at a tiny entry:** the stopping rule, the rounding of 1/6 when
-   the matrix is stored (which moves entry i by exactly E[(1+d)^T; event] - P(event), d = -2⁻⁵⁴, about
-   -0.097 N² u at the tiny entry), and the solver's own arithmetic (a fraction of the condition number times u that depends on the
-   algorithm, the ordering and the machine).
-4. **Three fixes work.** Iterative refinement with an exact integer residual puts every entry within half an ulp
-   of the true probability, checked up to N = 1280. GTH elimination (no subtractions) stays below 0.42 N u.
-   Stopping CG on the componentwise backward error makes it as accurate as a direct solve.
+   rtol 10⁻¹⁰, while the normwise error looks fine (1.6 × 10⁻⁹). At N = 1280 and rtol 10⁻⁶ CG returns a negative
+   probability (-4.18 × 10⁻⁹ for +4.35 × 10⁻⁹).
+3. **A computed tiny entry can carry three separate errors:** the stopping rule (iterative solvers only), the
+   rounding of 1/6 when the matrix is stored (for a first-bust probability it moves entry i by exactly
+   E[(1+d)^T; event] - P(event), d = -2⁻⁵⁴, a relative change of about -0.097 N² u at the tiny entry), and the
+   solver's own arithmetic (a fraction of the condition number times u that depends on the algorithm, the ordering
+   and the machine). Even a direct solve carries the last two.
+4. **Three fixes work.** Iterative refinement with a compensated residual of the integer (ideal) system put every
+   entry within half an ulp of the true probability in every case checked, up to N = 1280 (direct inner solve;
+   measured with exact integer residuals). GTH elimination (no subtractions) had a measured error of at most
+   0.43 N u at every entry (N = 20 to 640; the largest, 0.424 N u, at N = 80): a measurement, not a bound.
+   Stopping CG on the componentwise backward error makes preconditioned CG (MIC(0), AMG) as accurate as a direct
+   solve of the stored matrix at every N up to 1280; plain CG stalls above the tolerance at N = 1280.
 5. **SOR obeys a cubic, not Young's quadratic.** The matrix is not consistently ordered, so Young's theory does not
-   apply, yet Young's ω* is still optimal and the best spectral radius is exactly (ω* - 1)^(3/4). Proof in
+   apply (Varga 1959 shows that then no ordering reaches Young's rate; see Prior work), yet Young's ω* still
+   minimizes the spectral radius, which is then exactly (ω* - 1)^(3/4). The fewest sweeps for b = 1 are slightly
+   above ω* (at ω* + 0.0075 to ω* + 0.0175 for N = 20, 40, 80). Proof in
    [`notes/proofs.md`](notes/proofs.md), section 10.
 
 ![CG stopping tolerance against the error of the tiny entry](figures/f04_tiny_error.png)
 
-*The usual stopping test against the error of the tiny entry at N = 640. The dashed line is where every solver of
-the stored matrix bottoms out: the rounding of 1/6.*
+*The usual stopping test against the error of the tiny entry at N = 640, measured against a direct solve of the
+stored matrix. The dashed line is the rounding of 1/6 (the data term): that is how far the stored matrix's own
+solution is from the true probability, so no solver of the stored matrix gets below it.*
 
 ![Three fixes for the tiny probability](figures/f07_accuracy.png)
 
 *Left: error against the true probability. Refinement (green) is correct to half an ulp at every N; GTH (red)
-stays below 0.42 N u; the direct solve and componentwise-stopped CG follow the dashed data term. Right: error
+has a measured error of at most 0.43 N u; the direct solve and componentwise-stopped CG follow the dashed data
+term. Right: error
 against the exact solution of the stored matrix, which is all a float solver can reach.*
 
 ## Everything else in the project
 
 | Topic | Result | Where |
 | --- | --- | --- |
-| Exact spectrum | λ_kl = 1 - ⅓[cos(2π(2k+l)/3N) + cos(2π(k+2l)/3N) + cos(2π(k-l)/3N)] (Prager 2001); κ₂ → 9N²/(8π²) | `c01`, `f01` |
-| Direct solvers | Natural-order fill is exactly n + (N-3) + (N-1)(N-2)(N-3)/3; nested dissection reaches N = 3200 (5.1 million unknowns) in 56 s | `c02`, `f02` |
-| Krylov solvers | CG ≈ 1.9N iterations, MIC(0) grows like √N (158 at N = 1280), AMG 7 to 21 at every size; CG on b = 1 stops after exactly ⌊(N-1)/2⌋ steps | `c03`, `f03` |
-| Stationary methods | Jacobi and Gauss-Seidel need O(N²) sweeps, SOR(ω*) about 3.2N; the cubic and the 3/4 law | `c05`, `f05` |
-| FFT solver | Exact O(n log n) solver by the method of images (18 reflections): N = 1600 in 1.3 s, but only normwise accurate | `c06`, `f06` |
-| Which condition number? | Entrywise 0.39N², structured (model parameters) 1.22N, symmetric about log N, random rms about 1 | `c07b`, `f07_structured` |
-| Poker application | First place is exact in the ICM, so every equity error is a second-place error; the largest is 0.036, and short stacks are overrated at every state we checked | `c08`, `f08` |
-| Four players | 3D grid: 11× the fill and 127× the flops at equal size; tiny probability decays like N^-5.720688 (from a cone eigenvalue) | `c09`, `f09` |
-| Least squares | Diaconis and Ethier's sextic regression redone: cond(X) = 1.7 × 10⁷, the normal equations lose 4 extra digits, the fit does not | `c10`, `f10` |
-| Unequal skill | A symmetrized Bradley-Terry chain where CG converges but is 100% wrong where the stationary weights are tiny | `c10`, `f10` |
+| Exact spectrum | λ_kl = 1 - ⅓[cos(2π(2k+l)/3N) + cos(2π(k+2l)/3N) + cos(2π(k-l)/3N)] (Prager 2001); κ₂/N² increases to 9/(8π²) = 0.11399 | `c01`, `f01` |
+| Direct solvers | Natural-order fill is n + (N-3) + (N-1)(N-2)(N-3)/3 (equal to CHOLMOD's count at N = 25 to 400); nested dissection factors N = 3200 (5.1 million unknowns) in 56 s (one run, one thread) | `c02`, `f02` |
+| Krylov solvers | For a random right-hand side at rtol 10⁻¹⁰, N = 20 to 1280: CG 1.85N to 1.95N iterations, MIC(0) about N^0.55 (158 at N = 1280), AMG 7 to 21 (7 to 24 over all four right-hand sides). In exact arithmetic CG on b = 1 stops after exactly ⌊(N-1)/2⌋ steps (in float64, 3 to 8% more for N = 80 to 1280) | `c03`, `f03` |
+| Stationary methods | Jacobi and Gauss-Seidel need O(N²) sweeps; SOR(ω*) 3.1N to 3.2N for b = 1 and 2.15N to 2.95N for the probability and random right-hand sides (rtol 10⁻¹⁰, N = 10 to 640); the cubic and the exponent 3/4 | `c05`, `f05` |
+| FFT solver | Direct O(n log n) solver (exact in exact arithmetic) by the method of images (18 images of each state, generated by the three mirror reflections): N = 1600 in 1.3 s (one run), but only normwise accurate | `c06`, `f06` |
+| Which condition number? | Entrywise 0.39N²; structured in the model parameters (the formula is Higham and Higham 1992) 1.22N; symmetric 6.2 to 17.4, about log N; random rms 0.78 to 1.14 (N = 10 to 640) | `c07b`, `f07_structured` |
+| Poker application | First place is exact in the ICM (known; see Diaconis and Ethier), so every equity error is (w2 - w3) times a second-place error; the largest second-place error is 0.036 (N = 30 to 480; 0.0360 at N = 200 is on Wikipedia), and short stacks are overrated at every state of the five sizes we ran | `c08`, `f08` |
+| Four players | 3D grid: about 11× the fill and over 100× the flops at equal size (157k unknowns, CHOLMOD with METIS; the three-player count at N = 561 was run once and is in no CSV); tiny probability decays like N^-5.720688 (from a cone eigenvalue) | `c09`, `f09` |
+| Least squares | Diaconis and Ethier's sextic regression redone: cond(X) = 1.7 × 10⁷; against the SVD solve the normal equations lose about 5 more digits in the coefficients than QR, yet the fitted values move by about 1e-9 at most | `c10`, `f10` |
+| Unequal skill | A symmetrized Bradley-Terry chain where CG on the symmetrized matrix meets its stopping test after 74 steps (P(strongest wins), N = 160 and 320) with a maximum error as large as the largest value of the solution (`e10_bt_solvers.csv`, max_err_rel 1.00): the error sits where the stationary weights are tiny | `c10`, `f10` |
 
 `cNN` is the spec in [`plan/`](plan), `fNN` the figure in [`figures/`](figures).
 
@@ -98,14 +108,18 @@ Reproduce the results:
 
 ```bash
 PYTHONPATH=. python experiments/e07_fixes.py --quick --outdir /tmp/try   # one experiment, small sizes
-python experiments/run_all.py --quick                                    # all 21 experiments, about a minute
-python experiments/run_all.py                                            # full run into results/ (1.4 h on a 16 GB Mac)
-python figures/make_all.py                                               # 20 figures from the CSVs
-python checks/check_all.py                                               # every check, one report
+python experiments/run_all.py --quick                                    # all 21 experiments, about a minute (writes to /tmp/c11quick)
+python experiments/run_all.py                                            # full run, 1.3 h and 6.3 GB at peak on a 16 GB Mac (overwrites results/*.csv)
+python figures/make_all.py                                               # 20 figures from the CSVs (overwrites figures/*.png)
+python checks/check_all.py                                               # every check, one report (rewrites results/*_report.md)
 ```
 
-The final results are commit `4ceaac1` (code `5a73f57`): 21 experiments, 34 CSVs, 0 failed checks. Timings and
-peak memory are from one Apple Silicon Mac; everything else (counts, fill, probabilities, errors) is deterministic.
+The final results are commit `4ceaac1` (code `5a73f57`): 21 experiments, 34 CSVs. Every check script passes on
+them; the checks are regression bands around these results, not proofs. Timings and peak memory are from one Apple
+Silicon Mac. Counts, fill and probabilities are reproducible; rounding-level errors (a few u) depend on the BLAS and
+the machine. Every CSV row is stamped with the commit it was run at. `check_all.py` accepts results run at any
+commit whose `gr/` and `experiments/` equal the current code; in a copy without git history (a ZIP download) it
+cannot check the stamps and says so (WARN).
 
 ## Repository layout
 
@@ -118,7 +132,7 @@ peak memory are from one Apple Silicon Mac; everything else (counts, fill, proba
 | [`checks/`](checks) | Turns each spec's expected-results table into PASS / WARN / FAIL lines |
 | [`tests/`](tests) | Acceptance tests, written and validated before each part was built |
 | [`plan/`](plan) | The spec of every part: goal, method, expected results with tolerances |
-| [`notes/`](notes) | [`proofs.md`](notes/proofs.md) (every derivation) and [`decisions.md`](notes/decisions.md) (the decision log) |
+| [`notes/`](notes) | [`proofs.md`](notes/proofs.md) (the main derivations) and [`decisions.md`](notes/decisions.md) (the decision log) |
 | [`docs/`](docs) | The README figure and the script that draws it |
 
 ## How it was checked
@@ -126,18 +140,33 @@ peak memory are from one Apple Silicon Mac; everything else (counts, fill, proba
 The project was built in 15 parts. Each has a written spec with expected values, tests written and validated
 before the code, and a check script. Headline numbers were recomputed with separate code (exact rational solves
 for small N, and an exact integer residual that measures the error of any float vector to about 10 digits, up to
-N = 1280). Three outside reviews, the last covering everything, checked the claims; their corrections are in the specs
-and the decision log. AI tools were used throughout, as the course allows: Claude Code wrote the code from our specs, and every
-claim was checked independently.
+N = 1280). Four outside reviews checked the claims, the fourth at commit `79fe27e`; their corrections are in the
+specs, the decision log and this README. AI tools were used throughout, as the course allows: Claude Code wrote the
+code from our specs, and each main result above was recomputed by at least one reviewer with separate code.
 
 ## Prior work
 
 The model, the ICM comparison, the sextic regression, the four-player estimate 5.72 and the conjectured N⁻⁴
 convergence are from P. Diaconis and S. N. Ethier,
-[*Gambler's ruin and the ICM*](https://arxiv.org/abs/2011.07610), Statistical Science 37 (2022). The constant
+[*Gambler's ruin and the ICM*](https://arxiv.org/abs/2011.07610), Statistical Science 37 (2022). They also note
+(arXiv version 3, end of section 2.2) that I - Q is sparse, with at most seven nonzero entries per row, and report
+that Lexing Ying computed N = 3200 in about 2 minutes on a laptop with off-the-shelf sparse matrix software (they
+cite Davis 2006); their section 2.3 uses Jacobi iteration, about 2N² iterations. What we add is the analysis of
+the solvers (fill, orderings, spectra, the accuracy of tiny entries), not the observation that the system is
+sparse. The constant
 Γ(1/3)⁹/(8π⁴) is due to Sangchul Lee (in that paper), and D. Denisov and V. Wachtel,
 [*Harmonic measure in a multidimensional gambler's problem*](https://arxiv.org/abs/2212.11526), Ann. Appl.
-Probab. 34 (2024), proved the asymptotics. The four-player exponent is from J. O'Connor and L. Saloff-Coste,
-[*The 4-player gambler's ruin problem*](https://arxiv.org/abs/2209.05264) (2022). The numerical methods (componentwise
+Probab. 34 (2024), proved the asymptotics. The four-player exponent is from K. O'Connor and L. Saloff-Coste,
+[*The 4-player gambler's ruin problem*](https://arxiv.org/abs/2209.05264) (2022). The largest ICM error (0.0360 at
+stacks 25/87/88, N = 200) is on the Wikipedia page "Independent Chip Model".
+
+For SOR, R. S. Varga, *Orderings of the successive overrelaxation scheme*, Pacific J. Math. 9 (1959), 925-939,
+treats symmetric non-negative irreducible Jacobi matrices under every ordering: the Gauss-Seidel radius is at least
+ρ_J², and the SOR radius is at least ω_b - 1 for every ω, with equality only for consistent orderings. For this
+lattice we get the whole spectrum instead of a bound: the cubic, the optimality of Young's ω and the exponent 3/4.
+We did not find these three in the sources we read; Young's *Iterative Solution of Large Linear Systems* (1971,
+ch. 13) and Adams and Jordan, *Is SOR color-blind?* (1986), are still to be read. The structured condition number
+is the formula of D. J. Higham and N. J. Higham, *Backward error and condition of structured linear systems*, SIAM
+J. Matrix Anal. Appl. 13 (1992), eq. (3.4), evaluated for this chain. The other numerical methods (componentwise
 error analysis, GTH, compensated dot products, nested dissection, MIC(0), AMG) are standard and cited in
 [`notes/proofs.md`](notes/proofs.md) and the specs.

@@ -20,14 +20,16 @@ up to 13 nonzeros per row, and the questions are:
 1. **Closed forms survive only partly.** P(i wins) = x_i/N still holds. The product identity becomes
    E[change in x1x2x3x4 per round] = -e2/6 with e2 = sum_{i<j} xi xj, so A (6 x1x2x3x4) = e2 exactly (a
    free accuracy test at any N). But E[rounds to the first bust] T = A^{-1} 1 has no product formula:
-   T/(x1x2x3x4) varies by a factor that grows like N/10 (1.3 at N = 10, 6.0 at N = 60); the bounded normalization is
-   T e2/(6 e4), which stays in [0.82, 1.06]. Since A^{-1} >= 0 and 3N - 6 <= e2 <= 3N^2/8, we still get
+   T/(x1x2x3x4) varies by a factor that grows like N/10 (1.3 at N = 10, 6.0 at N = 60); the better normalization is
+   T e2/(6 e4), which lies in [0.818, 1.064] for N = 20 to 60 (its lower end still decreases with N: 0.8088 at
+   N = 200, outside check). Since A^{-1} >= 0 and 3N - 6 <= e2 <= 3N^2/8, we still get
    16 e4/N^2 <= T <= 2 e4/(N - 2), with e4 = x1x2x3x4.
 2. **Direct solvers hit a memory wall in 3D.** For nested dissection of a 3D mesh the fill is of order n^(4/3)
    and the work of order n^2 (Lipton, Rose and Tarjan 1979; George 1973 is the 2D result). The measured local
    slopes are 1.39 to 1.47 and 2.0 to 2.2 (N = 20 to 100): near those orders, not converging to them on this
    range; so at the same size, n = 157k, the CHOLMOD (METIS) factor has 11 times the fill of the three-player one
-   (74.5e6 at N = 100 against 6.6e6 at N = 561) and takes 127 times the flops (1.41e11 against 1.11e9).
+   (74.5e6 at N = 100 against 6.6e6 at N = 561) and takes 127 times the flops (1.41e11 against 1.11e9). The three-player N = 561 counts were
+   run once and are in no CSV; a reviewer's recount gave about 125 for the flops.
    AMG-preconditioned CG stays near linear.
 3. **Symmetry reduction.** For quantities symmetric in players 1-3 (like P(player 4 busts first)),
    lumping states by sorting (x1, x2, x3) gives an exact chain about 6 times smaller. It is not
@@ -40,7 +42,7 @@ up to 13 nonzeros per row, and the questions are:
    exponent is the harmonic exponent of the tetrahedron's vertex cone: alpha = sqrt(1/4 + lambda) - 1/2, with
    lambda the first Dirichlet eigenvalue of its spherical triangle (angles arccos(1/3)). O'Connor and
    Saloff-Coste (arXiv:2209.05264, 2022, Theorem 1.1) prove that P is of order N^-alpha and estimate
-   lambda ~ 38.447; they print alpha ~ 5.68, which does not follow from their own lambda and formula (5.7207).
+   lambda ~ 38.447; they print alpha ~ 5.68, which is not consistent with their own lambda and formula (these give 5.7207).
    Project chat, independent P1 finite elements with Richardson extrapolation (the octant gives 12 to 1e-8):
    lambda = 38.446962, alpha = 5.720688. The chain's local slopes approach it like alpha - 4.4 / N^2
    (three players: like N^-4). Ours: the refinement to 5.720688 through the cone eigenvalue
@@ -128,7 +130,7 @@ decay exponent, the T bounds, and one AMG-CG solve (skipped if pyamg is missing)
 | splu (COLAMD) peak memory vs cholmod at N = 60 | splu several times larger (about 1 GB vs 0.2 GB here) | | WARN |
 | e09_big_stack P (four players) at N = 8, 10, 12, 16, 20, 24, 30, 40, 50 | 5.577821161394e-03 (= 11017/1975144), 1.571739438951e-03, 5.568973643914e-04, 1.080249783339e-04, 3.022376155052e-05, 1.066742330410e-05, 2.980150693207e-06, 5.753800975152e-07, 1.606108031016e-07 | 1e-9 relative | FAIL |
 | P at N = 60, 80, 100, 120, 160, 200 | 5.661341422530e-08, 1.092193169790e-08, 3.047622700924e-09, 1.074036901898e-09, 2.071632598328e-10, 5.780085237687e-11 | 1e-8 relative | FAIL |
-| local_slope (four players) | increasing in N; 5.6762 (8 to 10), 5.7121 (20 to 24), 5.7171 (30 to 40), 5.7198 (60 to 80), 5.7201 (80 to 100), 5.7205 (120 to 160), 5.7206 (160 to 200) | 1e-3 abs | FAIL |
+| local_slope (four players) | increasing in N; 5.6762 (8 to 10), 5.7121 (20 to 24), 5.7171 (30 to 40), 5.7198 (60 to 80), 5.7201 (80 to 100), 5.7205 (120 to 160), 5.7205 (160 to 200) | 1e-3 abs | FAIL |
 | local_slope (three players) | 3.000 | 1e-3 abs | FAIL |
 | P N^3, three players, N >= 80 | 9.11959 | 1e-5 relative | FAIL |
 | alpha_extrapolated (four players) | 5.720688 (cone eigenvalue lambda = 38.446962, Project chat FEM); the 1/N^2 fit of the Nov 11 slopes gives 5.720687 | 1e-4 | FAIL |

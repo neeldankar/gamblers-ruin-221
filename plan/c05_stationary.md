@@ -28,12 +28,17 @@ theory promises, still O(N) against O(N^2) for Jacobi and Gauss-Seidel. This is 
 section 10; proved in the Project chat on Nov 14 and checked by two outside reviewers): the eigenvalues of the
 SOR matrix are the cubes of the roots of a cubic that replaces Young's quadratic, the Perron mode gives the
 spectral radius for every 0 < omega < 2, and omega* is the unique minimizer. It holds for every ordering in
-which each lattice triangle has two steps to earlier states (the six lexicographic orders, backward sweeps,
-the 3-colourings) and fails for a snake or a random order. We did not find it in the literature (the
-reviewers searched Varga's p-cyclic theory, generalized consistent orderings, LeVeque and Trefethen 1988, and
-Adams, LeVeque and Young 1988 on the 9-point stencil): say "not found", never "new". The theorem is about the
+which each lattice triangle has two steps to earlier states, or every triangle exactly one (the six lexicographic
+orders, backward sweeps, all six orders of the three colour classes, odd/even lines), and fails for a snake or a
+random order. Varga (1959, "Orderings of the successive overrelaxation scheme") already proves, for this class of
+matrices and every ordering, that no consistent ordering exists, that rho_GS >= rho_J^2, and that
+rho(S_omega) >= omega_b - 1 with equality only for consistent orderings. We did not find the cubic, the optimality
+of Young's omega or the exponent 3/4 in the sources we read (Varga 1959 and his p-cyclic theory, generalized
+consistent orderings, LeVeque and Trefethen 1988, Adams, LeVeque and Young 1988 on the 9-point stencil); Young
+1971 ch. 13 and Adams and Jordan 1986 are still to be read. Say "not found in the sources we read", never "new".
+The theorem is about the
 spectral radius, not about sweep counts at a fixed tolerance. At rtol = 1e-10 the counts are 1.43 to 1.44
-times Young's prediction for b = 1 (a transient constant of about 5.6 on top of the 4/3), 1.28 to 1.35 times
+times Young's prediction for b = 1 (4/3 from the exponent, times 1.075 because the residual follows about 5.6 rho^k), 1.28 to 1.35 times
 for a random b, and 1.30 down to 0.96 times for b = P(player 1 out first), N = 10 to 640, because that run
 ends before the slowest mode dominates. For b = 1 the run at N = 640 stops only about 4 times above the
 smallest residual the sweep can reach (about 2.5e-11, growing 5.5 times per doubling of N), so the counts must
@@ -127,7 +132,7 @@ agreement with splu for all three methods and all three right-hand sides, the in
 rule, maxiter, an exact x0 needing 0 sweeps, inputs left unmodified, sor with omega = 1 equal to
 gauss_seidel, omega outside (0, 2) rejected, Jacobi iterates as the game played forward, the Jacobi
 residual contracting by rho_J every sweep, the Jacobi iteration bound and reference counts,
-Gauss-Seidel at half the Jacobi sweeps, SOR counts following the 3/4 law, and the SOR residual rate.
+Gauss-Seidel at half the Jacobi sweeps, SOR counts near the prediction from rho = (omega* - 1)^(3/4), and the SOR residual rate.
 `test_c05_sor_law.py`: spectral_radius, iteration matrices against single sweeps, rho_J, the
 Gauss-Seidel gap, young_omega, the 3/4 law (including the golden-ratio case N = 6) and omega* as the
 minimizer of rho.

@@ -25,15 +25,16 @@ The story after this chunk:
 2. The worst-case perturbation A -> A - eps|A|, b -> b + eps|b| attains that bound in every entry at once.
 3. Direct solvers are componentwise backward stable here (omega of 1 to 20 u). Against exact rationals
    (N <= 80) every entry is within 1e-13, and most of that is not solver error: storing 1/6 in float64 moves
-   entry i by -2^-54 E_i[T | event] = -(u/4) cond_i (-6.9e-14 at the tiny entry at N = 80), exactly as the
+   entry i, to first order, by -2^-54 E_i[T | event] = -(u/4) cond_i (relative; exactly, for first-bust events,
+   the stored solution is E_i[(1+d)^T; event] with d = -2^-54) (-6.9e-14 at the tiny entry at N = 80), exactly as the
    condition number predicts. The solvers' own errors are a few times smaller. For N >= 160 the reference is a
    direct solve of the stored system; the a posteriori bound (omega + 8u) max_i cond_i is 1.8e-9 at N = 1280.
 4. CG with the usual normwise stopping rule gets the tiny entry badly wrong: relative error 1.4e-5 at N = 640
    with rtol 1e-10, while the normwise error is 1.6e-9 (a 9,000-fold gap); 63% at rtol 1e-6; a negative
-   probability at N = 1280. The mechanism: e_i = (A^{-1} e_i) . r, so a residual test bounds the absolute error
+   probability at N = 1280 and rtol 1e-6. The mechanism: e_i = (A^{-1} e_i) . r, so a residual test bounds the absolute error
    of entry i by ||A^{-1} e_i||_2 rtol ||b||_2 (1.17 rtol ||b||_2 at the corner), which says nothing about an
    entry of size 9.12 / N^3. From the bulk to the corner the solution falls by 10^7 and the error by about 10^3.
-   The ratio error / (cond_tiny rtol) is near 1 for this right-hand side at this state only (0.5 to 6); it is not a law.
+   The ratio error / (cond_tiny rtol) is near 1 for this right-hand side at this state only (0.06 to 6 over the plain CG rows, 0.5 to 6 for N >= 320); it is not a law.
 5. The componentwise backward error is the right alarm: omega <= tol guarantees every entry to cond_i tol,
    while the normwise backward error (5e-12 here) guarantees nothing about small entries. It is a sufficient
    test, not an estimate: cond times omega overestimates CG's actual error by about 10^5.
@@ -111,7 +112,7 @@ against the Fraction solver, componentwise accuracy of the direct solve, and CG 
 | exact-reference rows, direct methods: max_rel_err | 2e-15 to 8e-14 | below 1e-13 | FAIL |
 | exact-reference rows, direct methods: max_rel_err <= 2 cond_i omega | holds in every entry | | FAIL |
 | empirical fit, this rhs only: CG none, N >= 320, rtol <= 1e-8: ratio_tiny_to_prediction | 0.9-1.6 (at N = 160 it ranges 0.07-1.3); at N = 1280 up to 6 at rtol 1e-8 and 2.1 at 1e-12 | in [0.5, 2] for N <= 640; in [0.3, 8] at N = 1280 | WARN |
-| CG none, rtol 1e-6, N = 640: rel_err_tiny | 0.63 (63% wrong; ratio about 4, the law underestimates at loose rtol) | in [0.3, 1.0] | WARN |
+| CG none, rtol 1e-6, N = 640: rel_err_tiny | 0.63 (63% wrong; ratio about 4, the empirical fit cond_tiny x rtol underestimates at loose rtol) | in [0.3, 1.0] | WARN |
 | empirical fit, this rhs only: CG mic0 and amg, N >= 160: ratio_tiny_to_prediction | mic0 0.001-0.03, amg 0.02-0.2 | below 1 | WARN |
 | CG none, rtol 1e-10, N = 640: rel_err_tiny | 1.4e-5 | in [3e-6, 6e-5] | WARN |
 | CG kind none at rtol 1e-10: componentwise / normwise backward error | above 1e3 for N >= 80 (9.8e3 to 1.2e7 measured) | above 100 | FAIL |
