@@ -6,6 +6,14 @@ symmetric positive definite matrix whose eigenvalues are known exactly.
 
 Math 221 (Advanced Matrix Computations), UC Berkeley, Fall 2026. Neel Dankar and David Heli Collin.
 
+## Status
+
+- Code, experiments, results and checks are final: results commit `4ceaac1`, code commit `5a73f57`.
+- A fourth outside review is done, and its fixes are in (`b5de572`).
+- Progress report: Dec 4.
+- Final presentation: Dec 15.
+- Written report and code due Dec 18. The report is in progress in [`report/`](report).
+
 ![The game and one of its answers](docs/game.png)
 
 ## The game
@@ -66,6 +74,19 @@ has a measured error of at most 0.43 N u; the direct solve and componentwise-sto
 term. Right: error
 against the exact solution of the stored matrix, which is all a float solver can reach.*
 
+## Where each finding lives
+
+Scripts are in [`experiments/`](experiments), CSVs in [`results/`](results), figures in [`figures/`](figures) (each
+figure lists the CSVs it reads), sections in [`notes/proofs.md`](notes/proofs.md).
+
+| Main result | Experiment scripts | CSVs | Figures | proofs.md section |
+| --- | --- | --- | --- | --- |
+| 1. Tiny probabilities are not ill-conditioned | `e04_condition.py`, `e04_perturbation.py` | `e04_condition.csv`, `e04_perturbation.csv` | `f04_condition.png` | 2 |
+| 2. CG's usual stopping test gets them wrong | `e04_errors.py`, `e04_mechanism.py` | `e04_errors.csv`, `e04_mechanism_rhs.csv`, `e04_mechanism_states.csv` | `f04_tiny_error.png`, `f04_mechanism.png` | 4; 8 (item 1) |
+| 3. Three separate errors | `e04_condition.py` (data term), `e04_errors.py`, `e07_baselines.py` (solver's own error) | `e04_condition.csv`, `e04_errors.csv`, `e07_baselines.csv` | `f04_tiny_error.png` (dashed data term), `f07_baselines.png` | 3; 8 |
+| 4. Three fixes work | `e07_fixes.py`, `e07_baselines.py`, `e07_floor.py` | `e07_fixes.csv`, `e07_baselines.csv`, `e07_floor.csv` | `f07_accuracy.png`, `f07_baselines.png` | 5; 7 (GTH's measured error); 8; 9 |
+| 5. SOR obeys a cubic | `e05_sor_spectra.py`, `e05_omega_sweep.py`, `e05_iterations.py` | `e05_sor_spectra.csv`, `e05_omega_sweep.csv`, `e05_iterations.csv` | `f05_omega.png`, `f05_iterations.png` | 10 |
+
 ## Everything else in the project
 
 | Topic | Result | Where |
@@ -121,19 +142,22 @@ the machine. Every CSV row is stamped with the commit it was run at. `check_all.
 commit whose `gr/` and `experiments/` equal the current code; in a copy without git history (a ZIP download) it
 cannot check the stamps and says so (WARN).
 
-## Repository layout
+## Repository map
 
-| Folder | Contents |
+| Path | What is in it |
 | --- | --- |
-| [`gr/`](gr) | The library: state spaces and matrices, exact rational solves, the spectrum, direct, Krylov and stationary solvers, the FFT solver, condition numbers, refinement and GTH, the ICM, four players |
-| [`experiments/`](experiments) | One script per experiment, each writing `results/eNN_*.csv`; `run_all.py` runs them all |
-| [`results/`](results) | The CSVs, one check report per chunk (`cNN_report.md`), and [`final_report.md`](results/final_report.md) |
-| [`figures/`](figures) | One script per figure, reading only the CSVs, and the PNGs |
-| [`checks/`](checks) | Turns each spec's expected-results table into PASS / WARN / FAIL lines |
-| [`tests/`](tests) | Acceptance tests, written and validated before each part was built |
-| [`plan/`](plan) | The spec of every part: goal, method, expected results with tolerances |
-| [`notes/`](notes) | [`proofs.md`](notes/proofs.md) (the main derivations) and [`decisions.md`](notes/decisions.md) (the decision log) |
-| [`docs/`](docs) | The README figure and the script that draws it |
+| [`gr/`](gr) | The library: state space and matrix (`states.py`, `matrix.py`), exact rational solves (`exact.py`), the spectrum, direct, Krylov, stationary and FFT solvers, errors and condition numbers (`accuracy.py`), refinement, componentwise stopping and GTH (`refine.py`), the ICM, four players, the extras, a Monte Carlo cross-check, and the CSV logger (`runlog.py`) |
+| [`experiments/`](experiments) | One script per experiment (`eNN_*.py`, 21 in all), each writing `results/eNN_*.csv`; `run_all.py` runs them all and logs each run; `peak_wrapper.py` and `worker_e09.py` are helpers |
+| [`results/`](results) | The 34 CSVs of the final run, one check report per chunk (`cNN_report.md`), [`final_report.md`](results/final_report.md), and the run records (`run_all_log.csv`, `run_all_manifest.json`, `run_all_console.txt`) |
+| [`figures/`](figures) | One script per figure (`fNN_*.py`, 20 in all), each reading only CSVs, the PNGs they write, and `make_all.py` |
+| [`checks/`](checks) | `check_cNN.py` turns each spec's expected-results table into PASS / WARN / FAIL lines; `check_all.py` runs them all and writes `results/final_report.md` |
+| [`tests/`](tests) | Acceptance tests, one folder per chunk (`c00_core` to `c11b_review3`), written and validated before the code |
+| [`notes/proofs.md`](notes/proofs.md) | The derivations behind the results, sections 1 to 10 (section 10 is the SOR theorem) |
+| [`notes/decisions.md`](notes/decisions.md) | The decision log: what was tried, what was decided and why, chunk by chunk |
+| [`notes/references.md`](notes/references.md) | The reference list, built from the citations in this README and in `proofs.md` |
+| [`plan/`](plan) | `README.md` (chunk index, the loop, conventions) and the spec of every chunk (`cNN_*.md`): goal, method, expected results with tolerances; `c12_report.md` is the spec for the report |
+| [`report/`](report) | The written report (in progress); [`README.md`](report/README.md) has the outline |
+| [`docs/`](docs) | The README figure (`game.png`) and the script that draws it (`make_readme_figure.py`) |
 
 ## How it was checked
 
@@ -170,3 +194,5 @@ is the formula of D. J. Higham and N. J. Higham, *Backward error and condition o
 J. Matrix Anal. Appl. 13 (1992), eq. (3.4), evaluated for this chain. The other numerical methods (componentwise
 error analysis, GTH, compensated dot products, nested dissection, MIC(0), AMG) are standard and cited in
 [`notes/proofs.md`](notes/proofs.md) and the specs.
+
+The full reference list is in [`notes/references.md`](notes/references.md).
