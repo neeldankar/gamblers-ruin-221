@@ -284,7 +284,7 @@ def run_checks(fx, st, fft, fl, bl):
                     f"{v:.2g}" if len(ff) else "no row at N = 800",
                     status(len(ff) > 0 and 1e-8 <= v <= 1e-4, "WARN", len(ff) > 0)))
 
-    # 18-28. structured (chunk 7b rows; values from the Project chat's independent Linux code)
+    # 18-28. structured (chunk 7b rows; values from independent code (Linux))
     st = st.sort_values("N")
     have = len(st) > 0
     out.append(("structured_cond_tiny, N = 10 ... 640",
@@ -403,7 +403,8 @@ def baseline_checks(fx, bl):
     dev = ((d["true_err_tiny"] - d["own_err_tiny"]) / d["data_term_tiny"] - 1).abs()
     worst = d.assign(dev=dev).sort_values("dev").iloc[-1] if len(d) else None
     dt = m("cholmod_default").set_index("N")["data_term_tiny"]
-    out.append(("baselines, stored-system methods: true_err_tiny - own_err_tiny",
+    out.append(("baselines, stored-system methods: true_err_tiny - own_err_tiny (consistency of the data-term formula; "
+                "the data term itself is tested in exact rationals in tests/c07_fixes/test_c07b_review.py)",
                 "= data_term_tiny (-4.270e-15 at N = 20 ... -4.4153e-12 at 640, -1.7661e-11 at 1280); 1e-3 relative",
                 (f"{len(d)} rows, worst deviation {worst.dev:.1e} (N={worst.N} {worst.method}); data_term_tiny "
                  + ", ".join(f"N={N}: {v:.5g}" for N, v in dt.items())) if len(d) else "no rows",

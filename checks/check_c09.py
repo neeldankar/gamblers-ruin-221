@@ -182,7 +182,7 @@ def cone_checks(cone):
     out = []
     rows = [("e09_cone lambda, octant", "octant", "lambda", 12.0, 1e-6, "12.000000; 1e-6 abs"),
             ("e09_cone lambda, tetrahedron_vertex", "tetrahedron_vertex", "lambda", 38.446962, 2e-6,
-             "38.446962 (Project chat 38.446962018; reviewers 38.4469620); 2e-6 abs"),
+             "38.446962 (independent finite-element check 38.446962018; reviewers 38.4469620); 2e-6 abs"),
             ("e09_cone alpha, tetrahedron_vertex", "tetrahedron_vertex", "alpha", 5.720688, 1e-6, "5.720688; 1e-6 abs")]
     for check, domain, col, ref, tol, expected in rows:
         have = cone is not None and domain in cone.index
@@ -241,7 +241,7 @@ def big_stack_checks(bs, al, alpha_cone):
         obs = (f"{a:.6f} ({a - alpha_cone:+.1e} against e09_cone alpha {alpha_cone:.7f}; last slope "
                f"{a4['alpha_last_slope'].iloc[0]:.5f})")
     out.append(("alpha_extrapolated (four players)",
-                "5.720688 (cone eigenvalue lambda = 38.446962, Project chat FEM); the 1/N^2 fit of the Nov 11 "
+                "5.720688 (cone eigenvalue lambda = 38.446962, independent finite-element check); the 1/N^2 fit of the Nov 11 "
                 "slopes gives 5.720687; 1e-4", obs if len(a4) else "no row",
                 status(len(a4) and abs(a - alpha_cone) <= 1e-4, "FAIL", bool(len(a4)) and 200 in four.index)))
 

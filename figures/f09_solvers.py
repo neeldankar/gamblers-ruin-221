@@ -1,10 +1,12 @@
 """Figure for chunk 9: four-player solvers against n, log-log.
 
-(a) setup_s + solve_s, one line per method, dashed n^1 and n^2 guides. (b) nnz_factor, the nonzeros of the
-factor (direct methods only; amg_cg has none), with a dashed n^(4/3) guide (the 3D nested-dissection order)
-through CHOLMOD's largest run. Memory is not plotted: peak RSS levels off under memory pressure, so it is not a
-reliable measure here. Runs stopped by the memory rules are left out, and panel (b)'s title names the runs the
-memory guard killed (status "killed: ..."). Reads results/e09_solvers.csv only.
+(a) setup_s + solve_s, one line per method, dashed n^1 and n^2 guides. Most points are medians of 5 processes;
+runs with status "ok (1 run, ...)" are single runs, drawn with hollow markers. (b) nnz_factor, the nonzeros of the
+factor as stored (L + U for SuperLU, L for CHOLMOD; amg_cg has none), with a dashed n^(4/3) guide (the 3D
+nested-dissection order) through CHOLMOD's largest run. Memory is not plotted: peak RSS levels off under memory
+pressure, so it is not a reliable measure here. Runs stopped by the memory rules are left out, and panel (b)'s
+title names them: the runs the memory guard killed (status "killed: ...") and the runs skipped before they started
+(status "skipped: ..."). Reads results/e09_solvers.csv only.
     python figures/f09_solvers.py [--results DIR] [--outdir DIR]
 """
 import argparse
@@ -21,7 +23,7 @@ import pandas as pd
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 STYLE = {  # method -> (color, marker, linestyle, label)
     "splu": ("#1baf7a", "s", "--", "SuperLU, COLAMD"),
-    "splu_mmd": ("#1baf7a", "^", "-.", "SuperLU, MMD_AT_PLUS_A"),
+    "splu_mmd": ("#e87ba4", "^", "-.", "SuperLU, MMD_AT_PLUS_A"),
     "cholmod": ("#eda100", "o", "-", "CHOLMOD, METIS"),
     "amg_cg": ("#2a78d6", "D", "-", "CG + smoothed-aggregation AMG"),
 }
@@ -36,13 +38,20 @@ def guide(ax, n, power, anchor_n, anchor_y, label):
                 va="center")
 
 
-def panel(ax, df, col, title, ylabel):
+def panel(ax, df, col, title, ylabel, hollow_single=False):
+    """One line per method; with hollow_single, single runs (status "ok (1 run, ...)") get hollow markers."""
     for method, (color, marker, ls, label) in STYLE.items():
         d = df[df["method"] == method].sort_values("n")
         if d.empty:
             continue
-        ax.plot(d["n"], d[col], color=color, marker=marker, linestyle=ls, linewidth=2, markersize=6,
-                markeredgecolor="white", markeredgewidth=1, label=label, zorder=3)
+        ax.plot(d["n"], d[col], color=color, linestyle=ls, linewidth=2, zorder=3)
+        ax.plot([], [], color=color, marker=marker, linestyle=ls, linewidth=2, markersize=6,  # legend entry
+                markeredgecolor="white", markeredgewidth=1, label=label)
+        single = d["status"].str.startswith("ok (1 run") if hollow_single else d["status"] != d["status"]
+        ax.plot(d["n"][~single], d[col][~single], color=color, marker=marker, linestyle="none", markersize=6,
+                markeredgecolor="white", markeredgewidth=1, zorder=3)
+        ax.plot(d["n"][single], d[col][single], color=color, marker=marker, linestyle="none", markersize=7,
+                markerfacecolor="white", markeredgecolor=color, markeredgewidth=1.5, zorder=4)
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.xaxis.set_minor_formatter(NullFormatter())
@@ -69,16 +78,22 @@ def main():
     n = np.geomspace(df["n"].min(), df["n"].max(), 50)
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.8), dpi=150)
-    panel(axes[0], df, "total_s", "(a) setup + solve time (right-hand side e2)", "seconds")
+    panel(axes[0], df, "total_s", "(a) setup + solve time (right-hand side e2)", "seconds", hollow_single=True)
     first = df.sort_values("n").groupby("method").first()
     if "amg_cg" in first.index:
         guide(axes[0], n, 1, first.loc["amg_cg", "n"], first.loc["amg_cg", "total_s"], r"$n$")
     if "cholmod" in first.index:
         guide(axes[0], n, 2, first.loc["cholmod", "n"], first.loc["cholmod", "total_s"], r"$n^2$")
+    axes[0].text(0.02, 0.98, "filled: median of 5 processes; hollow: single run (over 60 s)", transform=axes[0].transAxes,
+                 color=MUTED, fontsize=8, va="top")
     killed = raw[raw["status"].str.startswith("killed")].sort_values(["method", "N"])
-    stopped = ", ".join(f"{SHORT.get(m, m)} at N = {N}" for m, N in zip(killed["method"], killed["N"]))
-    title_b = "(b) nonzeros of the factor" + (f"\n{stopped}: stopped by the memory guard" if stopped else "")
-    panel(axes[1], df, "nnz_factor", title_b, "nonzeros of the factor")
+    notes = [", ".join(f"{SHORT.get(m, m)} at N = {N}" for m, N in zip(killed["method"], killed["N"]))
+             + ": stopped by the memory guard"] if len(killed) else []
+    skipped = raw[raw["status"].str.startswith("skipped")].sort_values(["method", "N"])
+    notes += [f"{SHORT.get(m, m)} at N = {N} not run:\n{status}" for m, N, status in
+              zip(skipped["method"], skipped["N"], skipped["status"])]  # e.g. "skipped: projected factor ..."
+    title_b = "(b) nonzeros of the factor: L + U (SuperLU), L (CHOLMOD)" + "".join(f"\n{x}" for x in notes)
+    panel(axes[1], df, "nnz_factor", title_b, "nonzeros of the factor (L + U or L)")
     ch = df[df["method"] == "cholmod"].sort_values("n")
     if len(ch):  # anchor at CHOLMOD's largest run, over the range of the direct runs
         direct = df[df["nnz_factor"].notna()]

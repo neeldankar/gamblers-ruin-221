@@ -11,7 +11,7 @@ Source: `results/e01_conditioning.csv` (git 5a73f57, 2026-11-14T21:03:14, macOS-
 | kappa_inf_over_N2 when 3 divides N | 2/9 = 0.2222, 1e-9 relative | max rel err 0.0e+00 over N = [30, 90, 300] | PASS |
 | kappa_inf_over_N2 when 3 does not divide N | below 2/9, within 1% of it for N >= 40 | gap below 2/9: 7.3e-06 to 2.8e-02 (N >= 40: max 1.8e-03) | PASS |
 | kappa_inf / kappa2 | between 1.9 and 2.0 for N >= 40 | 1.9473 to 1.9498 | PASS |
-| jacobi_rate | 1 - lambda_min_formula, 1e-15 | max abs diff 0.0e+00 | PASS |
+| jacobi_rate column consistent with 1 - lambda_min_formula (same formula, not an independent check) | 1 - lambda_min_formula, 1e-15 | max abs diff 0.0e+00 | PASS |
 | seconds_eigsh at N = 320 | under 10 s | 0.504 s | PASS |
 
 Summary: 9 PASS, 0 WARN, 0 FAIL.

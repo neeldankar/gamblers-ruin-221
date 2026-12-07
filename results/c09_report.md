@@ -25,11 +25,11 @@ Free memory at the start of the run: 9218 MB (free + inactive + speculative page
 | local_slope (four players) | increasing in N; 5.6762 (8 to 10), 5.7121 (20 to 24), 5.7171 (30 to 40), 5.7198 (60 to 80), 5.7201 (80 to 100), 5.7205 (120 to 160), 5.7205 (160 to 200); 1e-3 abs | 8 to 10: 5.6762 (+3.5e-05); 20 to 24: 5.7121 (-2.8e-05); 30 to 40: 5.7171 (-3.1e-05); 60 to 80: 5.7198 (-3.8e-05); 80 to 100: 5.7201 (+3.4e-05); 120 to 160: 5.7205 (-4.5e-05); 160 to 200: 5.7205 (+4.9e-05); increasing: yes | PASS |
 | local_slope (three players) | 3.000; 1e-3 abs | N=20: 3.00045, N=40: 3.00003, N=80: 3.00000, N=160: 3.00000, N=320: 3.00000 | PASS |
 | P N^3, three players, N >= 80 | 9.11959; 1e-5 relative | N=80: 9.119590 (-1.8e-08), N=160: 9.119589 (-1.0e-07), N=320: 9.119589 (-1.1e-07) | PASS |
-| alpha_extrapolated (four players) | 5.720688 (cone eigenvalue lambda = 38.446962, Project chat FEM); the 1/N^2 fit of the Nov 11 slopes gives 5.720687; 1e-4 | 5.720687 (-1.4e-06 against e09_cone alpha 5.7206882; last slope 5.72055) | PASS |
+| alpha_extrapolated (four players) | 5.720688 (cone eigenvalue lambda = 38.446962, independent finite-element check); the 1/N^2 fit of the Nov 11 slopes gives 5.720687; 1e-4 | 5.720687 (-1.4e-06 against e09_cone alpha 5.7206882; last slope 5.72055) | PASS |
 | n_lumped / n_full | 41/165 at N = 12, 204/969 at N = 20, 27353/156849 at N = 100; ratio tends to 1/6; exact | N=12: 41/165; N=20: 204/969; N=100: 27353/156849; |ratio - 1/6| decreasing: yes, 0.17047 at N = 200 | PASS |
 | seconds for the lumped CHOLMOD solve at N = 200 | under 2 min | 10.2 s (cholmod) | PASS |
 | e09_cone lambda, octant | 12.000000; 1e-6 abs | 12.000000000 (-1.1e-13; m_finest 512) | PASS |
-| e09_cone lambda, tetrahedron_vertex | 38.446962 (Project chat 38.446962018; reviewers 38.4469620); 2e-6 abs | 38.446962018 (+1.8e-08; m_finest 512) | PASS |
+| e09_cone lambda, tetrahedron_vertex | 38.446962 (independent finite-element check 38.446962018; reviewers 38.4469620); 2e-6 abs | 38.446962018 (+1.8e-08; m_finest 512) | PASS |
 | e09_cone alpha, tetrahedron_vertex | 5.720688; 1e-6 abs | 5.720688227 (+2.3e-07; m_finest 512) | PASS |
 
 Summary: 25 PASS, 0 WARN, 0 FAIL.

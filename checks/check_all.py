@@ -1,10 +1,11 @@
 """Chunk 11: run every checks/check_cNN.py and collect the results in results/final_report.md.
-    python checks/check_all.py [--results DIR] [--baseline 5de66f4]
+    python checks/check_all.py [--results DIR] [--baseline ee2db14]
 
 The report has: a summary table (PASS/WARN/FAIL/FLAG counts per chunk), the chunk 11 "Expected results" rows of
 plan/c11_final_run.md, every WARN, FAIL and FLAG line, the run log (DIR/run_all_log.csv), the machine metadata,
-and a table of changes against the CSVs committed at --baseline. That table is not judged here: the Project chat
-reviews it. Only rows (or whole CSVs) missing against the baseline are a FAIL.
+and a table of changes against the CSVs committed at --baseline (default ee2db14, the run before the final one).
+That table is not judged here: it is listed for review by the authors. Only rows (or whole CSVs) missing against
+the baseline are a FAIL.
 
 gr.runlog.git_hash stamps every CSV row with HEAD at the time of the run (plus "-dirty" if gr/ or experiments/ had
 uncommitted changes). HEAD can be later than the code: the results commit, a README commit, a fresh clone. So the
@@ -14,13 +15,13 @@ with the same code pass, so a full or partial rerun at a later commit that left 
 too. Without git history (a ZIP download) the hashes cannot be checked: those rows are WARN, not FAIL, and the
 manifest row still checks every CSV by sha256.
 The row "CSVs match the run manifest" checks DIR/run_all_manifest.json (written by experiments/run_all.py); it is
-SKIP when there is no manifest (results from before checkpoint 3).
+FAIL when there is no manifest (the final results, from checkpoint 3 on, have one).
 
 Changes table rules:
   * Rows are matched by N (if the CSV has it), the text columns that name a row (method, kind, rhs, ...; not
     the ones that hold a result, such as *_state, status, solver), and the occurrence number within that key.
     Experiments write rows in a fixed order, so this pairs the same rows of the old and new CSV.
-  * Every column except the metadata stamp, timings and memory is compared. Numbers: largest
+  * Every column except the metadata stamp, timings and memory (see is_timing_or_memory) is compared. Numbers: largest
     |new - old| / |old| (0 if equal or both NaN; inf if only one is NaN or old is 0). Text and booleans: the
     number of matched rows that differ. Changes above 1e-12 (or any differing text) are marked.
 """
@@ -54,8 +55,10 @@ THREAD_VARS = ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREAD
 LINE = re.compile(r"^(PASS|WARN|FAIL|FLAG)\s+(.*)$")
 RESULT_TEXT = {"status", "solver", "corrections", "at_reference_accuracy"}  # text columns that are results
 TOLERANCE = 1e-12
-HOURS_MIN, HOURS_MAX = 2.0, 4.0
-PEAK_LIMIT_MB = 4096
+# Run cost of the final run on one Mac (results/run_all_log.csv): 1.33 h in all, peak 6292 MB (e04_errors).
+# The bands allow about 50% either way for the time and about 30% above for the memory.
+HOURS_MIN, HOURS_MAX = 0.67, 2.0
+PEAK_LIMIT_MB = 8192
 
 
 # ---------------------------------------------------------------- git hashes
@@ -129,10 +132,11 @@ def csv_hashes(results):
             for p in sorted(results.glob("*.csv")) if p.name != LOG_NAME}
 
 
-def chunk11_rows(checks, log, hashes, commit, changes_flagged, missing_rows):
+def chunk11_rows(checks, log, hashes, commit, changes_flagged, missing_rows, baseline):
     """(check, expected, observed, status) for each row of the chunk 11 Expected results table.
     commit is the code hash (see code_hash). Stamped hashes are compared through code_hash_at. With no git
-    history (commit "unknown") a hash mismatch is WARN, not FAIL."""
+    history (commit "unknown") a hash mismatch is WARN, not FAIL. baseline is the commit the changes table
+    compares against."""
     rows = []
     no_git = commit == "unknown"
     no_git_note = ("; no git history here (a ZIP download?), so the hashes cannot be checked: the manifest row "
@@ -194,7 +198,8 @@ def chunk11_rows(checks, log, hashes, commit, changes_flagged, missing_rows):
 
     main = log[log["script"].isin(experiments)] if len(log) else log
     hours = float(main["seconds"].sum()) / 3600 if len(main) else float("nan")
-    rows.append(("total run time", "2-4 h (sum of the chunk compute times with 5 repeats)", f"{hours:.2f} h",
+    rows.append(("total run time", "0.67-2 h on one Mac (sum of the experiment run times with 5 repeats; the final "
+                 "run took 1.33 h, and the band allows about 50% either way)", f"{hours:.2f} h",
                  "PASS" if HOURS_MIN <= hours <= HOURS_MAX else "WARN"))
 
     if len(main):
@@ -204,11 +209,13 @@ def chunk11_rows(checks, log, hashes, commit, changes_flagged, missing_rows):
         observed, ok = "no log rows", False
     if BIG_NAME in log.index:
         observed += f"; {BIG_NAME} (not counted): {log.loc[BIG_NAME, 'peak_mb']:.0f} MB"
-    rows.append(("peak memory", "under 4 GB without chunk 9's `--big`", observed, "PASS" if ok else "WARN"))
+    rows.append(("peak memory", "under 8 GB on one Mac, without e02's `--big` run (the final run peaked at 6292 MB "
+                 "in e04_errors; the limit allows about 30% more)", observed, "PASS" if ok else "WARN"))
 
-    rows.append(("results equal to the per-chunk runs", "fill counts, iteration counts and errors identical or "
-                 "within the per-chunk tolerances; only times move (the values are judged by the per-chunk check "
-                 "scripts, which run on these CSVs; this row lists what moved, for the Project chat)",
+    rows.append((f"values changed against the baseline ({baseline})", "fill counts, iteration counts and errors "
+                 "identical or within the per-chunk tolerances; only times move (the values are judged by the "
+                 "per-chunk check scripts, which run on these CSVs; this row lists what moved, for review by the "
+                 "authors)",
                  "not compared: the baseline CSVs are read from git history, and there is none here" if no_git else
                  f"{changes_flagged} columns changed by more than {TOLERANCE:g}; see the changes table "
                  "(for review by the authors)", "WARN" if changes_flagged or no_git else "PASS"))
@@ -228,8 +235,8 @@ def manifest_row(results):
                 "sha256; unlisted CSVs are named (WARN)")
     path = results / MANIFEST_NAME
     if not path.exists():
-        return (check, expected, f"no {MANIFEST_NAME} (results from before the manifest, such as ee2db14); "
-                "row skipped", "SKIP")
+        return (check, expected, f"no {MANIFEST_NAME}: the final results have one (written by "
+                "experiments/run_all.py)", "FAIL")
     manifest = json.loads(path.read_text())
     bad, listed = [], set()
     for script, entry in manifest.items():
@@ -248,8 +255,15 @@ def manifest_row(results):
 
 
 # ---------------------------------------------------------------- changes against the baseline commit
+# Name parts (split at "_") that mark a timing or memory column: seconds, setup_time, time_per_iteration,
+# seconds_fft, speedup, setup_s, peak_rss_mb, free_mem_mb_start, memory_MB_est, ... Whole parts only, so result
+# columns such as cond_times_rtol, gs_gap_times_N4 and p1_second (second place) are compared.
+TIMING_PARTS = {"time", "seconds", "speedup", "rss", "mem", "memory", "mb", "MB"}
+
+
 def is_timing_or_memory(col):
-    return bool(re.search(r"time|second|speedup|rss|mem|_mb|MB", col)) or col.endswith("_s")
+    parts = col.split("_")
+    return bool(TIMING_PARTS.intersection(parts)) or parts[-1] == "s"
 
 
 def key_columns(df):
@@ -349,7 +363,7 @@ def md_table(header, rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", default="results")
-    parser.add_argument("--baseline", default="5de66f4")
+    parser.add_argument("--baseline", default="ee2db14")
     args = parser.parse_args()
     results = pathlib.Path(args.results)
     commit, head = code_hash(), head_hash()
@@ -359,7 +373,7 @@ def main():
     hashes = csv_hashes(results)
     table, notes, missing = compare(results, args.baseline)
     flagged = [r for r in table if r[5]]
-    c11 = chunk11_rows(checks, log, hashes, commit, len(flagged), missing) + [manifest_row(results)]
+    c11 = chunk11_rows(checks, log, hashes, commit, len(flagged), missing, args.baseline) + [manifest_row(results)]
 
     meta = metadata()
     try:

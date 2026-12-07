@@ -4,7 +4,7 @@ For every 0 < omega < 2, rho(S_omega) = max(R+, R-)^3, where R+ is the largest p
 modulus of a negative root of the Perron cubic g(z) = z^3 - (omega mu/2)(z^2 + z) + omega - 1, with
 mu = (1 + 2 cos(2 pi/N))/3. The expected values come from the cubic alone (numpy.roots), never from gr.
 
-Validated in the Project chat on Nov 14 against an independent stand-in package (own matrix builder and own dense
+Validated on Nov 14 against an independent implementation (own matrix builder and own dense
 SOR matrices): every case passes there with a relative difference below 3e-14.
 """
 import numpy as np

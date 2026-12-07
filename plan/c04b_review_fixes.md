@@ -1,9 +1,8 @@
 # Chunk 4b: fixes from the external review of chunks 1-4
 
 - **Depends on:** chunks 1-4 (all built)
-- **Learn first:** the "Math to record" section at the end of this file (it is short, and it is what you defend on Nov 20)
 - **Time:** build 60-90 min · compute about 5-10 min (reruns e04_condition and e04_errors, plus one new experiment) ·
-  your review about 1.5 h · plug in: optional
+  your review about 1.5 h · plug in: optional (planning estimate)
 - **Read this yourself:** the three new functions and `notes/proofs.md`
 
 ## Why this chunk exists

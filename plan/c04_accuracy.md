@@ -1,9 +1,8 @@
 # Chunk 4: Accuracy I, diagnosing tiny probabilities
 
 - **Depends on:** chunks 2 and 3
-- **Learn first:** Theory Guide §8 (accuracy of tiny entries) and §1 (componentwise conditioning, backward error)
 - **Time:** build 45-60 min · compute 5-15 min (full), under 1 min (`--quick`) · your review about 2 h (this is
-  the heart of the project) · plug in: optional · memory under 2 GB
+  the heart of the project) · plug in: optional · memory under 2 GB (planning estimate)
 - **Read this yourself:** all of `gr/accuracy.py` (short) and the derivation of cond_i = 2 E_x[T | event] below
 
 ## Goal

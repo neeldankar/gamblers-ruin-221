@@ -44,14 +44,15 @@ def style_axes(ax, Ns, ylabel, title):
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel("N (chips)", color=INK)
     ax.set_ylabel(ylabel, color=INK)
-    ax.set_title(title, color=INK, fontsize=9.5, loc="left")
+    ax.set_title(title, color=INK, fontsize=10, loc="left")
     ax.grid(color=GRID, linewidth=0.8, which="major")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
         ax.spines[side].set_color(MUTED)
     ax.tick_params(colors=MUTED, which="both")
-    ax.legend(frameon=False, fontsize=8, labelcolor=INK, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3)
+    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK, loc="upper left", bbox_to_anchor=(-0.3, -0.15),
+              ncol=1).set_in_layout(False)
 
 
 def plot_method(ax, d, column, method):
@@ -92,7 +93,7 @@ def main():
     Ns = sorted(df["N"].unique())
     N = pd.Series(Ns, dtype=float)
 
-    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(13, 6.4), dpi=150)
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(7, 6.8), dpi=200)
     for method in PANEL_A:
         plot_signed(ax_a, df, "own_err_tiny", method)
     ax_a.plot([], [], color=MUTED, marker="o", markersize=6, linestyle="none", label="filled marker: own error > 0")
@@ -103,17 +104,17 @@ def main():
               label="|data term| (u/4) cond_tiny")
     guide(ax_a, N, U * N, "guide u N", (0, (1, 2)))
     guide(ax_a, N, U * N ** 2, "guide u N^2", (0, (5, 2)))
-    style_axes(ax_a, Ns, "|xhat - x_stored| / xhat at (1, 1, N-2)",
-               "(a) Own error of a direct solve at the tiny entry: it depends on the algorithm")
+    style_axes(ax_a, Ns, "|xhat - x_stored| / xhat\nat (1, 1, N-2)",
+               "(a) Own error of a direct solve at the\ntiny entry: it depends on the\nalgorithm")
 
     for method in PANEL_B:
         plot_method(ax_b, df, "max_true_err_in_u", method)
     guide(ax_b, N, N, "guide N", (0, (1, 2)))
     guide(ax_b, N, N ** 2, "guide N^2", (0, (5, 2)))
-    style_axes(ax_b, Ns, "max_i |xhat_i - x_true_i| / xhat_i   (units of u)",
-               "(b) Error against the true probability, every entry")
+    style_axes(ax_b, Ns, "max_i |xhat_i - x_true_i| / xhat_i\n(units of u)",
+               "(b) Error against the true\nprobability, every entry")
 
-    fig.tight_layout()
+    fig.subplots_adjust(left=0.17, right=0.98, top=0.87, bottom=0.42, wspace=0.6)  # the legends go below
     outdir = pathlib.Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     path = outdir / "f07_baselines.png"

@@ -1,10 +1,8 @@
 # Chunk 8: ICM application
 
 - **Depends on:** chunk 0 (uses `gr.matrix.order_probabilities`); chunk 1 for `gr.runlog`
-- **Learn first:** Theory Guide §8 (absolute versus relative error: a small absolute ICM error can be a
-  huge relative one). The ICM formula itself is in this spec.
 - **Time:** build 30-45 min · compute about 1 min (full), under 10 s (`--quick`) · your review about 1 h ·
-  plug in: no · peak memory about 0.5 GB (N = 640)
+  plug in: no · peak memory about 0.5 GB (N = 640) (planning estimate)
 - **Read this yourself:** `gr/icm.py` (about 30 lines) and the two-line proof of the equity identity below
 
 ## Goal

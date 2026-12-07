@@ -49,23 +49,23 @@ def main():
     rhs = pd.read_csv(results / "e04_mechanism_rhs.csv")
     N = 640 if 640 in set(rhs["N"]) else int(rhs["N"].max())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.8), dpi=150)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7, 5.4), dpi=200)
 
     # (a) every sampled state at rtol 1e-10
     s = states[(states["N"] == N) & np.isclose(states["rtol"], STATES_RTOL, rtol=1e-9, atol=0)]
     ax1.plot(s["x"], s["rel_err"], color="#2a78d6", marker="o", markersize=2.5, linestyle="none", alpha=0.5,
-             markeredgewidth=0, label=f"sampled states ({len(s)})", zorder=2)
+             markeredgewidth=0, label=f"sampled states\n({len(s)})", zorder=2)
     row = rhs[(rhs["N"] == N) & (rhs["rhs"] == "out_first_3") & np.isclose(rhs["rtol"], STATES_RTOL, rtol=1e-9, atol=0)]
     if len(row):
         r = row.iloc[0]
         xs = np.geomspace(s["x"].min(), s["x"].max(), 50) if len(s) else np.array([])
         ax1.plot(xs, r["abs_err_max"] / xs, color=MUTED, linewidth=1.5, linestyle=(0, (5, 2)),
-                 label=f"guide: max abs error / x ({r['abs_err_max']:.1e} / x)", zorder=3)
+                 label=f"guide:\nmax abs error / x\n= {r['abs_err_max']:.1e} / x", zorder=3)
         ax1.plot([r["x_smallest"]], [r["rel_err_smallest"]], color=INK, marker="*", markersize=12, linestyle="none",
-                 label=f"corner {r['smallest_state']}: rel err {r['rel_err_smallest']:.1e}", zorder=4)
-    style_axes(ax1, f"(a) N = {N}, out_first_3, plain CG, rtol {STATES_RTOL:g}: {len(s)} sampled states",
-               "x = P(player 3 out first) at the state", "relative error of the entry")
-    ax1.legend(frameon=False, fontsize=8, labelcolor=INK, loc="upper right")
+                 label=f"corner {r['smallest_state']}:\nrel err {r['rel_err_smallest']:.1e}", zorder=4)
+    style_axes(ax1, f"(a) N = {N}, out_first_3, plain CG,\nrtol {STATES_RTOL:g}: {len(s)} sampled states",
+               "x = P(player 3 out first)\nat the state", "relative error of the entry")
+    ax1.legend(frameon=False, fontsize=8.5, labelcolor=INK, loc="lower left", handlelength=1.5)  # below the data
 
     # (b) ratio at the smallest entry, four right-hand sides
     d = rhs[rhs["N"] == N]
@@ -74,11 +74,11 @@ def main():
         if len(e):
             ax2.plot(e["rtol"], e["ratio_to_cond_rtol"], color=color, marker=marker, linewidth=2, markersize=5,
                      label=name, zorder=3)
-    ax2.axhline(1.0, color=MUTED, linewidth=1.2, linestyle=(0, (5, 2)), label="ratio 1 (error = cond x rtol)", zorder=2)
-    style_axes(ax2, f"(b) N = {N}, plain CG: error / (cond rtol) at the smallest entry",
-               "CG stopping tolerance rtol (||r|| <= rtol ||b||)", r"rel err$_{smallest}$ / (cond$_{smallest}$ rtol)")
+    ax2.axhline(1.0, color=MUTED, linewidth=1.2, linestyle=(0, (5, 2)), label="ratio 1\n(error = cond x rtol)", zorder=2)
+    style_axes(ax2, f"(b) N = {N}, plain CG: error / (cond rtol)\nat the smallest entry",
+               "CG stopping tolerance rtol\n(||r|| <= rtol ||b||)", r"rel err$_{smallest}$ / (cond$_{smallest}$ rtol)")
     ax2.invert_xaxis()  # tighter tolerance to the right, as in f04_tiny_error
-    ax2.legend(frameon=False, fontsize=8, labelcolor=INK, loc="upper right")
+    ax2.legend(frameon=False, fontsize=8.5, labelcolor=INK, loc="upper right")
 
     fig.tight_layout()
     outdir = pathlib.Path(args.outdir)

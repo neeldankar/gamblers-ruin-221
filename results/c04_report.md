@@ -27,7 +27,7 @@ Sources: `results/e04_condition.csv` (git 5a73f57, 2026-11-14T21:19:30), `result
 | data_term_over_N2u | tends to -0.0971 (= -cond_tiny / (4 N^2)); within 1% for N >= 80 | N=10: -0.09334, N=20: -0.09616, N=40: -0.09686, N=80: -0.09704, N=160: -0.09708, N=320: -0.09709, N=640: -0.09709, N=1280: -0.09709 | PASS |
 | exact-reference direct rows: abs(solver_err_tiny) | 4e-17 to 2.5e-14 (N = 80: +2.1e-14 SuperLU, -1.1e-14 CHOLMOD on Linux); below 5e-14 | 8.5e-17 to 2.5e-14 over 9 rows; N=20 cholmod: +4.7e-16, N=20 splu: +8.5e-17, N=20 banded: +2.9e-15, N=40 cholmod: -3.9e-15, N=40 splu: +2e-15, N=40 banded: +3.1e-15, N=80 cholmod: -2.5e-14, N=80 splu: +2.3e-14, N=80 banded: +6.6e-16 | PASS |
 | exact-reference direct rows, N = 40 and 80: abs(solver_err_tiny) < abs(data_term_tiny) | yes | N=40 cholmod: 3.9e-15 vs 1.7e-14, N=40 splu: 2e-15 vs 1.7e-14, N=40 banded: 3.1e-15 vs 1.7e-14, N=80 cholmod: 2.5e-14 vs 6.9e-14, N=80 splu: 2.3e-14 vs 6.9e-14, N=80 banded: 6.6e-16 vs 6.9e-14 | PASS |
-| (N3_x_tiny - C) N^4, N = 80, 160, 320 | 34.32, 34.37, 34.32 (true values 34.325, 34.375, 34.388; the last is already bent by the solver's bias); in [34.2, 34.5] | N=80: 34.325, N=160: 34.374, N=320: 34.317 (C = 9.11958899992) | PASS |
+| (N3_x_tiny - C) N^4, N = 80, 160, 320 (a weak check: the window cannot tell 34.39 from 34.32) | 34.32, 34.37, 34.32 (true values 34.325, 34.375, 34.388; the last is already bent by the solver's bias); in [34.2, 34.5] | N=80: 34.325, N=160: 34.374, N=320: 34.317 (C = 9.11958899992) | PASS |
 | CG none, rtol 1e-6, N = 1280: value_tiny | negative (-4.18e-9 for a probability of +4.35e-9); negative | -4.18e-09 (relative error 1.96) | PASS |
 | mechanism: out_first_3 rows vs e04_errors (same N, rtol) | same rel_err at the tiny entry; 1% | max relative difference 0.0e+00 over 10 (N, rtol) pairs | PASS |
 | mechanism: abs_err_smallest <= residual_bound_abs, every row | holds (observed 4.5e-5 to 2.2e-2 of the bound); 1e-6 relative slack | abs_err / bound 4.5e-05 to 0.022 over 40 rows | PASS |
@@ -49,7 +49,7 @@ Summary: 33 PASS, 0 WARN, 0 FAIL.
 | worst-case ratio not 1 (eps <= 1e-8, beyond 1e-3) | max |ratio - 1| 1.5e-05 | yes |
 | CG converged to rtol 1e-14 with componentwise backward error near u (read: below 100 u, N >= 80) | componentwise omega 253 u to 2.19e+07 u over 15 converged rows (min: N = 80 mic0) | yes |
 | data_term_tiny off by more than 1e-3 from the listed values | N=10: +2.3e-04, N=20: +4.5e-05, N=40: -1.4e-05, N=80: -2.9e-05, N=160: -3.0e-04, N=320: -6.9e-06, N=640: -1.2e-06, N=1280: +1.7e-05 | yes |
-| info: data_term_tiny vs the exact prediction -(u/4) cond_tiny (no printed digits involved; within 1e-12 relative) | max relative deviation 2.2e-16 over 8 N | yes |
+| info: consistency of the data-term formula (data_term_tiny and cond_tiny come from the same solve): data_term_tiny = -(u/4) cond_tiny within 1e-12 relative | max relative deviation 2.2e-16 over 8 N | yes |
 | a solver-only error larger than the data term at N = 80 (tiny entry, direct rows) | cholmod: 2.5e-14 vs 6.9e-14, splu: 2.3e-14 vs 6.9e-14, banded: 6.6e-16 vs 6.9e-14 | yes |
 | rigorous bound abs_err_smallest <= g_norm ||r||_2 violated (e04_mechanism) | largest abs_err / bound 0.022 over 40 rows | yes |
 | extra: every CG row converged within maxiter | 105/105 rows | yes |

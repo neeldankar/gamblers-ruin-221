@@ -49,7 +49,7 @@ def guide(ax, N, slope, anchor_N, anchor_y, label):
     y = anchor_y * (N / anchor_N) ** slope
     ax.plot(N, y, color=MUTED, linestyle=(0, (4, 3)), linewidth=1, zorder=1)
     ax.annotate(label, xy=(N[-1], y[-1]), xytext=(4, 0), textcoords="offset points", color=MUTED,
-                fontsize=8, va="center")
+                fontsize=9, va="center")
 
 
 def main():
@@ -61,37 +61,40 @@ def main():
     Ns = sorted(int(N) for N in df["N"].unique())
     Ngrid = np.geomspace(min(Ns), max(Ns), 50)
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), dpi=150)
+    fig, axes = plt.subplots(1, 2, figsize=(7, 4.6), dpi=200)
     ax = axes[0]
     for kind, (color, marker, ls) in STYLE.items():
         d = df[(df["kind"] == kind) & (df["rhs"] == "random")].sort_values("N")
         if d.empty:
             continue
-        ax.plot(d["N"], d["iterations"], color=color, marker=marker, linestyle=ls, linewidth=2, markersize=7,
-                markeredgecolor="white" if marker != "x" else color, markeredgewidth=1, label=kind, zorder=3)
-        if kind != "jacobi":  # jacobi lies exactly on none; its legend entry says so
-            ax.annotate(kind, xy=(d["N"].iloc[-1], d["iterations"].iloc[-1]), xytext=(6, 0),
-                        textcoords="offset points", color=INK, fontsize=8, va="center")
+        label = kind
+        if kind == "jacobi":  # diag(A) = I, so jacobi is plain CG: its points lie exactly on none's
+            label = f"jacobi (= none: diag(A) = I;\nnot run above N = {d['N'].max()})"
+        ax.plot(d["N"], d["iterations"], color=color, marker=marker, linestyle=ls, linewidth=2, markersize=6,
+                markeredgecolor="white" if marker != "x" else color, markeredgewidth=1, label=label, zorder=3)
+        if kind != "jacobi":  # jacobi's points lie on none's; its legend entry says so
+            ax.annotate(kind, xy=(d["N"].iloc[-1], d["iterations"].iloc[-1]), xytext=(5, 0),
+                        textcoords="offset points", color=INK, fontsize=8.5, va="center")
     none = df[(df["kind"] == "none") & (df["rhs"] == "random")].sort_values("N")
     mic = df[(df["kind"] == "mic0") & (df["rhs"] == "random")].sort_values("N")
     guide(ax, Ngrid, 1.0, none["N"].iloc[0], none["iterations"].iloc[0] * 1.6, "slope 1")
     if len(mic):
         guide(ax, Ngrid, 0.5, mic["N"].iloc[0], mic["iterations"].iloc[0] * 0.6, "slope 1/2")
-    style_axes(ax, Ns, "(a) random b: iterations to ||r|| <= 1e-10 ||b||", "CG iterations")
-    ax.legend(frameon=False, fontsize=8, labelcolor=INK, loc="upper left")
+    style_axes(ax, Ns, "(a) random b: iterations\nto ||r|| <= 1e-10 ||b||", "CG iterations")
+    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK, loc="upper left")
 
     ax = axes[1]
     ones = df[(df["kind"] == "none") & (df["rhs"] == "ones")].sort_values("N")
     floor_half = (ones["N"] - 1) // 2
     ax.plot(ones["N"], floor_half, color=MUTED, linestyle=(0, (4, 3)), linewidth=1.5, marker="o", markersize=5,
-            markerfacecolor="white", label="floor((N-1)/2): distinct eigenvalues in b = 1", zorder=2)
+            markerfacecolor="white", label="floor((N-1)/2): distinct\neigenvalues in b = 1", zorder=2)
     ax.plot(ones["N"], ones["iterations"], color=STYLE["none"][0], marker="o", linewidth=2, markersize=7,
             markeredgecolor="white", markeredgewidth=1, label="plain CG, b = 1", zorder=3)
     for N, its, f in zip(ones["N"], ones["iterations"], floor_half):
         ax.annotate(f"{its / f:.2f}", xy=(N, its), xytext=(0, 8), textcoords="offset points", color=MUTED,
-                    fontsize=7, ha="center")
-    style_axes(ax, Ns, "(b) b = 1: iterations vs floor((N-1)/2) (labels: ratio)", "CG iterations")
-    ax.legend(frameon=False, fontsize=8, labelcolor=INK, loc="upper left")
+                    fontsize=8.5, ha="center")
+    style_axes(ax, Ns, "(b) b = 1: iterations vs floor((N-1)/2)\n(labels: their ratio)", "CG iterations")
+    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK, loc="upper left")
 
     fig.tight_layout()
     outdir = pathlib.Path(args.outdir)

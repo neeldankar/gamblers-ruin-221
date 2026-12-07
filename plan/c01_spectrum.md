@@ -1,8 +1,7 @@
 # Chunk 1: Exact spectrum and conditioning
 
 - **Depends on:** chunk 0
-- **Learn first:** Theory Guide §1 (conditioning) and §4 (model problems and exact spectra)
-- **Time:** build 20-30 min · compute under 2 min · your review about 1 h · plug in: no
+- **Time:** build 20-30 min · compute under 2 min · your review about 1 h · plug in: no (planning estimate)
 - **Read this yourself:** `gr/spectrum.py` (it is short; you must be able to derive every line)
 
 ## Goal

@@ -1,10 +1,10 @@
 # Chunk 11: Final benchmark run and figures
 
 - **Depends on:** every earlier chunk you are keeping (chunk 10 is optional)
-- **Learn first:** nothing new; reread the "Expected results" tables of chunks 1-10
-- **Time:** build 45-60 min · compute 2-4 h (full run, overnight), 10-15 min (`--quick`) · your review about
-  1.5 h · plug in: **yes, overnight** · memory: the largest single experiment, about 3 GB (5-6 GB only if you
-  include chunk 9's `--big`)
+- **Time:** build 45-60 min · compute 2-4 h (full run, overnight) (final run, one Mac: 1.33 h), 10-15 min
+  (`--quick`) · your review about 1.5 h · plug in: **yes, overnight** · memory: the largest single experiment,
+  about 3 GB (final run, one Mac: 6292 MB, e04_errors) (5-6 GB only if you include chunk 9's `--big`)
+  (planning estimate)
 - **Read this yourself:** `experiments/run_all.py` and the final report it produces
 
 ## Goal
@@ -53,8 +53,8 @@ hash, and that every figure script runs from those CSVs alone. Also run the whol
 | every check script: no FAIL lines | all PASS or WARN | FAIL |
 | WARN lines | only timing rows and rows the chunk specs mark as machine-dependent | WARN |
 | one git hash across all CSVs | yes (one code hash: stamps at different commits with the same gr/ and experiments/ count as one) | FAIL (WARN without git history) |
-| total run time | 2-4 h (sum of the chunk compute times with 5 repeats) | WARN |
-| peak memory | under 4 GB without chunk 9's `--big` | WARN |
+| total run time | 2-4 h (sum of the chunk compute times with 5 repeats) (final run, one Mac: 1.33 h) | WARN |
+| peak memory | under 4 GB without chunk 9's `--big` (final run, one Mac: 6292 MB, e04_errors) | WARN |
 | results equal to the per-chunk runs | fill counts, iteration counts and errors identical or within the per-chunk tolerances; only times move (the values are judged by the per-chunk check scripts, which run on these CSVs; this row lists what moved, for the Project chat) | WARN |
 | no row missing against the baseline run | yes | FAIL |
 | CSV hashes equal the code hash (last commit that touched gr/ or experiments/) | yes (each stamp is mapped to the last commit at or before it that touched gr/ or experiments/) | FAIL (WARN without git history) |

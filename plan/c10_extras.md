@@ -2,10 +2,8 @@
 
 - **Depends on:** chunk 8 (uses `gr.icm.icm_orders`); chunk 3 for the GMRES and CG conventions; chunk 1
   for `gr.runlog`
-- **Learn first:** Theory Guide §9 (least squares: normal equations versus QR versus SVD; nonsymmetric
-  systems and GMRES) and §6 (Krylov methods: what CG's stopping test measures)
 - **Time:** build 30-60 min · compute 2-5 min (full), under 30 s (`--quick`) · your review about 1 h ·
-  plug in: no · peak memory about 1 GB (the N = 1030 overflow build)
+  plug in: no · peak memory about 1 GB (the N = 1030 overflow build) (planning estimate)
 - **Read this yourself:** the three `fit_*` functions (one least-squares problem solved three ways) and
   `symmetrize_bt`
 

@@ -37,7 +37,7 @@ def main():
     d = df["dp2_player1"].to_numpy()
     lim = np.abs(d).max()
 
-    fig, ax = plt.subplots(figsize=(7.5, 6.8), dpi=150)
+    fig, ax = plt.subplots(figsize=(7, 6.4), dpi=200)
     tri = mtri.Triangulation(xy[:, 0], xy[:, 1])
     im = ax.tripcolor(tri, d, cmap=DIVERGING, vmin=-lim, vmax=lim, shading="gouraud", rasterized=True)
     ax.plot(*np.vstack([CORNERS, CORNERS[:1]]).T, color=MUTED, linewidth=1)
@@ -54,14 +54,14 @@ def main():
         state = tuple(int(v) for v in X[k])
         ax.plot(*xy[k], marker="o", markersize=8, markerfacecolor="none", markeredgecolor=INK, markeredgewidth=1.5)
         ax.annotate(f"{word} {d[k]:+.4f}\nat {state}", xy[k], xytext=(12, 8), textcoords="offset points",
-                    color=INK, fontsize=8)
+                    color=INK, fontsize=9)
     ax.set_aspect("equal")
     ax.axis("off")
     cb = fig.colorbar(im, ax=ax, shrink=0.7, pad=0.02)
     cb.set_label("P_ICM(2nd) - P(2nd), player 1  (red: ICM too high)", color=INK)
     cb.ax.tick_params(colors=MUTED)
     cb.outline.set_edgecolor(MUTED)
-    ax.set_title(f"ICM error in player 1's chance of 2nd place, N = {N} (dashed: zero contour)",
+    ax.set_title(f"ICM error in player 1's chance of 2nd place, N = {N}\n(dashed: zero contour)",
                  color=INK, fontsize=10, loc="left", pad=24)
     fig.tight_layout()
     outdir = pathlib.Path(args.outdir)

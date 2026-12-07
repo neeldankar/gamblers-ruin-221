@@ -28,11 +28,11 @@ ACCENT = "#2a78d6"
 INK, INK2, MUTED, RULE = "#0b0b0b", "#52514e", "#8a8984", "#d6d5d0"
 SURFACE = "#ffffff"
 
-for name in ("Inter", "DejaVu Sans"):
-    if any(name in f.name for f in font_manager.fontManager.ttflist):
+for name in ("Inter", "DejaVu Sans"):  # exact names: "Inter" is also part of other fonts' names
+    if any(name == f.name for f in font_manager.fontManager.ttflist):
         plt.rcParams["font.family"] = name
         break
-plt.rcParams.update({"font.size": 10.5, "text.color": INK, "axes.edgecolor": RULE})
+plt.rcParams.update({"font.size": 9, "text.color": INK, "axes.edgecolor": RULE})
 
 # corners of the simplex x1 + x2 + x3 = N, drawn as an equilateral triangle
 V = np.array([[0.0, 0.0], [1.0, 0.0], [0.5, np.sqrt(3) / 2]])  # x1 = N, x2 = N, x3 = N
@@ -46,21 +46,21 @@ def frame(ax):
     ax.add_patch(Polygon(V, closed=True, fill=False, edgecolor=RULE, lw=1.2, zorder=0))
     ax.set_aspect("equal")
     ax.set_xlim(-0.12, 1.12)
-    ax.set_ylim(-0.13, 0.98)
+    ax.set_ylim(-0.13, 1.16)  # the band above the triangle holds the legend or the colour bar
     ax.axis("off")
 
 
 def corner_labels(ax, N_text):
-    ax.text(*V[0] + [-0.02, -0.055], f"player 1\nhas all {N_text}", ha="center", va="top", color=INK2, fontsize=9)
-    ax.text(*V[1] + [0.02, -0.055], f"player 2\nhas all {N_text}", ha="center", va="top", color=INK2, fontsize=9)
-    ax.text(*V[2] + [0, 0.03], f"player 3 has all {N_text}", ha="center", va="bottom", color=INK2, fontsize=9)
+    ax.text(*V[0] + [-0.02, -0.055], f"player 1\nhas all {N_text}", ha="center", va="top", color=INK2, fontsize=8.5)
+    ax.text(*V[1] + [0.02, -0.055], f"player 2\nhas all {N_text}", ha="center", va="top", color=INK2, fontsize=8.5)
+    ax.text(*V[2] + [0, 0.03], f"player 3 has all {N_text}", ha="center", va="bottom", color=INK2, fontsize=8.5)
 
 
 def edge_labels(ax):
     mid = lambda i, j: (V[i] + V[j]) / 2  # noqa: E731
-    ax.text(*mid(0, 1) + [0, -0.04], "player 3 is out", ha="center", va="top", color=MUTED, fontsize=9)
-    ax.text(*mid(0, 2) + [-0.075, 0.02], "player 2 is out", ha="center", va="center", rotation=60, color=MUTED, fontsize=9)
-    ax.text(*mid(1, 2) + [0.075, 0.02], "player 1 is out", ha="center", va="center", rotation=-60, color=MUTED, fontsize=9)
+    ax.text(*mid(0, 1) + [0, -0.04], "player 3 is out", ha="center", va="top", color=MUTED, fontsize=8.5)
+    ax.text(*mid(0, 2) + [-0.075, 0.02], "player 2 is out", ha="center", va="center", rotation=60, color=MUTED, fontsize=8.5)
+    ax.text(*mid(1, 2) + [0.075, 0.02], "player 1 is out", ha="center", va="center", rotation=-60, color=MUTED, fontsize=8.5)
 
 
 def panel_game(ax, N=9, here=(3, 3, 3)):
@@ -81,15 +81,15 @@ def panel_game(ax, N=9, here=(3, 3, 3)):
         ax.add_patch(FancyArrowPatch(h, h + 0.86 * (t - h), arrowstyle="-|>", mutation_scale=11, lw=1.8,
                                      color=ACCENT, zorder=4, shrinkA=4, shrinkB=0))
     ax.scatter([h[0]], [h[1]], s=70, color=ACCENT, edgecolor=SURFACE, lw=2, zorder=5)
-    ax.text(0, 1.015, "Each round one of the six ordered pairs is chosen (probability 1/6) and one chip moves.",
-            transform=ax.transAxes, fontsize=9.5, color=INK2, va="bottom")
+    ax.text(0, 1.015, "Each round one of the six ordered pairs is chosen\n(probability 1/6) and one chip moves.",
+            transform=ax.transAxes, fontsize=8.5, color=INK2, va="bottom")
     corner_labels(ax, "N")
     edge_labels(ax)
     ax.scatter([], [], s=26, color=INK2, label="game still on: one unknown each")
     ax.scatter([], [], s=26, facecolor=SURFACE, edgecolor=MUTED, label="a player is out: known boundary value")
-    ax.legend(loc="upper right", bbox_to_anchor=(1.10, 0.86), frameon=False, fontsize=9, handletextpad=0.3,
-              labelcolor=INK2)
-    ax.set_title("The game: three players, N chips", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=22)
+    ax.legend(loc="upper left", bbox_to_anchor=(0, 1), frameon=False, fontsize=8.5, handletextpad=0.3,
+              labelcolor=INK2, borderaxespad=0)
+    ax.set_title("The game: three players, N chips", loc="left", fontsize=10.5, fontweight="bold", color=INK, pad=32)
 
 
 def panel_answer(fig, ax, N=60):
@@ -114,30 +114,30 @@ def panel_answer(fig, ax, N=60):
     p = xy([S.state(k)], N)[0]
     ax.scatter([p[0]], [p[1]], s=90, facecolor="none", edgecolor=INK, lw=1.4, zorder=5)
     m, e = f"{x[k]:.1e}".split("e")
-    ax.annotate(f"P = {m} × 10$^{{{int(e)}}}$ at (1, 1, {N - 2}):\nthe chip leader busts first",
-                xy=p + [0.025, -0.01], xytext=(0.72, 0.80), ha="left", va="center", fontsize=9.5, color=INK,
+    ax.annotate(f"P = {m} × 10$^{{{int(e)}}}$\nat (1, 1, {N - 2}):\nthe chip leader\nbusts first",
+                xy=p + [0.025, -0.01], xytext=(0.66, 0.76), ha="left", va="center", fontsize=8.5, color=INK,
                 arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8, shrinkA=2, shrinkB=4))
-    ax.text(0, 1.015, "Colour: P(player 3 busts first) from every state. Lines: where it equals 0.1, 0.01, ...",
-            transform=ax.transAxes, fontsize=9.5, color=INK2, va="bottom")
+    ax.text(0, 1.015, "Colour: P(player 3 busts first) from every state.\nLines: where it equals 0.1, 0.01, ...",
+            transform=ax.transAxes, fontsize=8.5, color=INK2, va="bottom")
     corner_labels(ax, "N")
     edge_labels(ax)
-    cax = ax.inset_axes([0.0, 0.86, 0.30, 0.03])
-    cb = fig.colorbar(tpc, cax=cax, orientation="horizontal", ticks=[0, 0.25, 0.5, 0.75, 1])
-    cb.ax.set_xticklabels(["0", "0.25", "0.5", "0.75", "1"], fontsize=8.5, color=INK2)
+    cax = ax.inset_axes([0.0, 0.90, 0.30, 0.03])
+    cb = fig.colorbar(tpc, cax=cax, orientation="horizontal", ticks=[0, 0.5, 1])
+    cb.ax.set_xticklabels(["0", "0.5", "1"], fontsize=8.5, color=INK2)
     cb.outline.set_visible(False)
     cb.ax.tick_params(length=0, pad=3)
-    cax.set_title("P(player 3 busts first)", fontsize=9, color=INK2, loc="left", pad=4)
-    ax.set_title(f"One answer = one sparse solve (N = {N}, {S.n:,} unknowns)", loc="left", fontsize=12.5,
-                 fontweight="bold", color=INK, pad=22)
+    cax.set_title("P(player 3 busts first)", fontsize=8.5, color=INK2, loc="left", pad=4)
+    ax.set_title(f"One answer = one sparse solve\n(N = {N}, {S.n:,} unknowns)", loc="left", fontsize=10.5,
+                 fontweight="bold", color=INK, pad=32)
     return x[k]
 
 
 def main():
-    fig, axes = plt.subplots(1, 2, figsize=(13, 6.0), facecolor=SURFACE)
-    fig.subplots_adjust(left=0.03, right=0.97, top=0.86, bottom=0.04, wspace=0.12)
+    fig, axes = plt.subplots(1, 2, figsize=(7, 4.7), facecolor=SURFACE)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.83, bottom=0.03, wspace=0.08)
     panel_game(axes[0])
     tiny = panel_answer(fig, axes[1])
-    fig.savefig(OUT, dpi=170, facecolor=SURFACE)
+    fig.savefig(OUT, dpi=200, facecolor=SURFACE)
     print(f"wrote {OUT} (tiny entry {tiny:.6e})")
 
 

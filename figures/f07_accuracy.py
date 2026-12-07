@@ -22,7 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.ticker import NullFormatter, ScalarFormatter
+from matplotlib.ticker import NullFormatter
 
 U = 2.0 ** -53
 FLOOR = 1e-17  # where exact zeros are drawn
@@ -61,10 +61,15 @@ def style(ax, title, Ns):
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xticks(Ns)
-    ax.xaxis.set_major_formatter(ScalarFormatter())
+    labels, last = [], None  # leave a tick unlabeled when it would touch the previous label (60 next to 40, 80)
+    for N in Ns:
+        keep = last is None or N / last >= 1.6
+        labels.append(f"{N:g}" if keep else "")
+        last = N if keep else last
+    ax.set_xticklabels(labels)
     ax.xaxis.set_minor_formatter(NullFormatter())  # minor labels collide on a log axis
     ax.set_xlabel("N (chips)", color=INK)
-    ax.set_title(title, color=INK, fontsize=10, loc="left")
+    ax.set_title(title, color=INK, fontsize=9.5, loc="left")
     ax.grid(color=GRID, linewidth=0.8, which="major")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
@@ -82,7 +87,7 @@ def main():
     bl = pd.read_csv(pathlib.Path(args.results) / "e07_baselines.csv")
     Ns = np.array(sorted(df["N"].unique()), dtype=float)
 
-    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(12, 6.5), dpi=150, sharey=True)
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(7, 7.4), dpi=200, sharey=True)
 
     # (a) against the true probability
     for method, param, label, color, marker in SERIES:
@@ -106,16 +111,15 @@ def main():
     ir = bl[bl["method"] == "ir_direct"].sort_values("N")
     if len(ir):
         ax_a.plot(ir["N"], ir["max_true_err_in_u"] * U, color=color, marker=marker, markersize=6, linewidth=2,
-                  zorder=4, label="refinement: within half an ulp (exact integer residuals)")
+                  zorder=4, label="refinement (direct inner solve):\nlargest error over all entries,\n"
+                                 "within half an ulp (exact integer residuals)")
     dterm = pick(df, "direct", None)
     ax_a.plot(dterm["N"], U / 4 * dterm["cond_tiny"], color=MUTED, linewidth=1.5, linestyle=(0, (5, 2)), zorder=2,
               label="data term (u/4) cond_tiny")
     for power, ls, text in ((1, (0, (1, 2)), "u N"), (2, (0, (3, 1, 1, 1)), "u N$^2$")):
         ax_a.plot(Ns, U * Ns ** power, color=INK, linewidth=1, linestyle=ls, zorder=1, label=f"guide {text}")
-    style(ax_a, "(a) against the true probability (exact rationals for N <= 80, refined above)", Ns)
+    style(ax_a, "(a) against the true probability\n(exact rationals for N <= 80,\nrefined above)", Ns)
     ax_a.set_ylabel("relative error at the tiny state (1, 1, N-2)", color=INK)
-    ax_a.legend(frameon=False, fontsize=7.5, labelcolor=INK, loc="upper left", bbox_to_anchor=(0, -0.12),
-                ncol=2).set_in_layout(False)
 
     # (b) against the stored solution x_ref (1 + data term)
     for method, param, label, color, marker in SERIES:
@@ -133,13 +137,18 @@ def main():
                   zorder=3, label="CG + AMG, stop at omega <= 1e-14")
         mark_not_converged(ax_b, d, d["err_vs_stored_tiny"].abs(), AMG_COLOR, "P")
     ax_b.plot(Ns, U * Ns ** 2, color=INK, linewidth=1, linestyle=(0, (3, 1, 1, 1)), zorder=1, label="guide u N$^2$")
-    style(ax_b, "(b) against the stored solution (what a float solver can reach)", Ns)
-    ax_b.legend(frameon=False, fontsize=7.5, labelcolor=INK, loc="upper left", bbox_to_anchor=(0.35, -0.12),
-                ncol=1).set_in_layout(False)
+    style(ax_b, "(b) against the stored solution\n(what a float solver\ncan reach)", Ns)
+    # one legend for both panels under them: a method has the same color and marker in both
+    entries = {}
+    for ax in (ax_a, ax_b):
+        for handle, label in zip(*ax.get_legend_handles_labels()):
+            entries.setdefault(label, handle)
+    fig.legend(entries.values(), entries.keys(), frameon=False, fontsize=8.5, labelcolor=INK, loc="lower left",
+               bbox_to_anchor=(0.01, 0.0), ncol=2)
 
     fig.suptitle("P(player 3 out first) at (1, 1, N-2): three fixes for the tiny probability", color=INK,
-                 fontsize=11, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0.2, 1, 1))  # the bottom band holds the legends
+                 fontsize=10, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0.225, 1, 1))  # the bottom band holds the legend
     outdir = pathlib.Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     path = outdir / "f07_accuracy.png"

@@ -1,8 +1,9 @@
 """Figure for chunk 10, part B: CG on the symmetrized S is wrong where pi is small; GMRES on A is not.
 
 Bradley-Terry, skills (1, 1.5, 2), N = 80, P(strongest wins). Each dot is one state (lexicographic index), its
-height the error |u - u_ref| / max |u_ref| (u_ref = splu on A), its color log10 pi. Both solvers stop at
-relative residual 1e-10, CG in the S-residual, GMRES in the A-residual.
+height the error |u - u_ref| / max |u_ref| (u_ref = splu on A), its color log10 pi. Exact zeros are drawn at
+FLOOR = 1e-17, and a note on the figure says so. Both solvers stop at relative residual 1e-10, CG in the
+S-residual, GMRES in the A-residual.
 Reads results/e10_bt_states_N80.csv only.
     python figures/f10_bt_errors.py [--results DIR] [--outdir DIR]
 """
@@ -53,6 +54,8 @@ def main():
         ax.set_title(f"{title}: max error {df[col].max():.2g}", color=INK, fontsize=10, loc="left")
         style(ax)
     axes[0].set_ylabel("|u - u_ref| / max |u_ref|", color=INK)
+    axes[1].text(0.99, 0.98, f"errors of exactly 0 are drawn at {FLOOR:g}", transform=axes[1].transAxes,
+                 color=MUTED, fontsize=8, ha="right", va="top")
     cb = fig.colorbar(sc, ax=axes, pad=0.015)
     cb.set_label("log10 pi(x)  (pi = 1^x1 1.5^x2 2^x3)", color=INK)
     cb.ax.tick_params(colors=MUTED)

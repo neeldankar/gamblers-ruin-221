@@ -101,7 +101,7 @@ def test_naive_residual_is_garbage_at_the_solution():
 
 @needs_flint
 @pytest.mark.parametrize("N", [20, 40])
-def test_refinement_with_a_direct_inner_solve_is_correctly_rounded(N):
+def test_refinement_with_a_direct_inner_solve_is_within_2u_of_exact(N):
     """Measured: 2 steps, then every entry equals the exact answer rounded to double."""
     S, A, b, _ = setup(N)
     xe = exact(N)

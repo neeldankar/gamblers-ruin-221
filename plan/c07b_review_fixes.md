@@ -4,9 +4,8 @@ Numbers in this file are from review 2 (Linux and earlier Mac runs). The final-r
 wording (rms in place of 'O(1)'; no N^2 u 'law') are in notes/proofs.md sections 7 and 8.
 
 - **Depends on:** chunks 4b and 7 (all built)
-- **Learn first:** "Math to record" at the end of this file (three short sections; this is what you defend on Nov 20)
 - **Time:** build 45-75 min · compute about 5-8 min (one rerun of e07_structured, one new experiment) ·
-  your review about 1 h · plug in: optional · memory about 1.5 GB (band storage at N = 640)
+  your review about 1 h · plug in: optional · memory about 1.5 GB (band storage at N = 640) (planning estimate)
 - **Read this yourself:** `structured_condition`, `exact_residual`, and `notes/proofs.md` sections 7 to 9
 
 ## Why this chunk exists

@@ -83,7 +83,8 @@ def run_checks(df):
 
     # 8. Jacobi rate
     err = (df["jacobi_rate"] - (1 - df["lambda_min_formula"])).abs()
-    out.append(("jacobi_rate", "1 - lambda_min_formula, 1e-15", f"max abs diff {err.max():.1e}",
+    out.append(("jacobi_rate column consistent with 1 - lambda_min_formula (same formula, not an independent check)",
+                "1 - lambda_min_formula, 1e-15", f"max abs diff {err.max():.1e}",
                 status(err.max() <= 1e-15, "FAIL")))
 
     # 9. eigsh time at N = 320

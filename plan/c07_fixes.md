@@ -1,9 +1,8 @@
 # Chunk 7: Accuracy II, three fixes and the right condition number
 
 - **Depends on:** chunk 4 (and chunks 2-3 for the solvers)
-- **Learn first:** Theory Guide §8 (stopping rules, iterative refinement, GTH, Alfa-Xue-Ye) and §1 (floating point, error-free transformations)
 - **Time:** build 60-90 min · compute 10-20 min (full), about 1 min (`--quick`) · your review about 2 h ·
-  plug in: yes for the full run · memory about 1.5 GB (GTH band storage at N = 640)
+  plug in: yes for the full run · memory about 1.5 GB (GTH band storage at N = 640) (planning estimate)
 - **Read this yourself:** all of `gr/refine.py`; make sure you can explain why every operation in the GTH
   loop adds numbers of one sign
 

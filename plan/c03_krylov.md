@@ -1,9 +1,8 @@
 # Chunk 3: Conjugate gradients and preconditioners
 
 - **Depends on:** chunk 1 (spectrum, runlog); chunk 2 for the direct reference solution and timing
-- **Learn first:** Theory Guide §6 (Krylov methods) and the multigrid half of §7
 - **Time:** build 60-90 min · compute 10-20 min (full), under 1 min (`--quick`) · your review about 1.5 h ·
-  plug in: recommended · memory under 1 GB
+  plug in: recommended · memory under 1 GB (planning estimate)
 - **Read this yourself:** `cg` and `ic0` in `gr/krylov.py` (about 30 lines each)
 
 ## Goal
@@ -111,13 +110,14 @@ because dot products round differently, AMG may move more across pyamg versions)
 | ranking at every N >= 80, every rhs except ones | amg < mic0 < ic0 < none | strict | FAIL |
 | b = ones: ic0 vs none | ic0 needs more iterations at N <= 80 (47 vs 40 at N = 80), about equal at N = 160 (84 vs 85): IC(0) in lexicographic order breaks the symmetry that gives plain CG its floor((N-1)/2) termination | | WARN |
 | forward_error at rtol 1e-10 | 1e-11 to 3e-9 up to N = 640, about 5e-9 at N = 1280 | below kappa2(N) * 1e-10 FAIL; above 1e-8 WARN | WARN/FAIL |
-| time_per_iteration ratio ic0 / none, N >= 640 | 2-4 here | in [1.5, 5] (higher means slow triangular solves) | WARN |
-| amg time_per_iteration / none, N = 1280 | about 10 | in [4, 25] | WARN |
-| one rhs at N = 1280, total time (setup + solve): amg and mic0 vs none | 5-7 times faster | at least 3 times | WARN |
-| six rhs at N = 1280: direct (one factor, six solves) vs amg (one setup, six solves) | direct faster | | WARN |
+| time_per_iteration ratio ic0 / none, N >= 640 | 2-4 here (final run, one Mac: 3.31 to 3.75) | in [1.5, 5] (higher means slow triangular solves) | WARN |
+| amg time_per_iteration / none, N = 1280 | about 10 (final run, one Mac: 14.9 to 16.9) | in [4, 25] | WARN |
+| one rhs at N = 1280, total time (setup + solve): amg and mic0 vs none | 5-7 times faster (final run, one Mac: amg 4.9 times, mic0 4.4 times) | at least 3 times | WARN |
+| six rhs at N = 1280: direct (one factor, six solves) vs amg (one setup, six solves) | direct faster (final run, one Mac: direct 6.53 s, amg 15.10 s) | | WARN |
 
 Times measured here at N = 1280, random b: none 39 s, ic0 26 s, mic0 5.7 s, amg 3.6 s plus 2.1 s setup,
-CHOLMOD nesdis about 10 s setup and 0.1 s per solve.
+CHOLMOD nesdis about 10 s setup and 0.1 s per solve (final run, one Mac: none 17.5 s, ic0 17.4 s, mic0 3.8 s,
+amg 2.3 s plus 1.2 s setup, CHOLMOD nesdis 6.1 s setup and 0.07 s per solve).
 
 ## Red flags (bring these to the Project chat)
 

@@ -1,8 +1,7 @@
 # Chunk 5: Stationary methods and the SOR 3/4 law
 
 - **Depends on:** chunk 1 (rho_J comes from the exact spectrum; `gr.spectrum.kappa2` bounds the forward error)
-- **Learn first:** Theory Guide §5 (splitting methods: Jacobi, Gauss-Seidel, SOR, Young's theory) and §4 (model problems and exact spectra)
-- **Time:** build 45-60 min · compute about 5-10 min (6 min on a slow 2-core cloud machine) · your review about 1.5 h · plug in: no
+- **Time:** build 45-60 min · compute about 5-10 min (6 min on a slow 2-core cloud machine) · your review about 1.5 h · plug in: no (planning estimate)
 - **Read this yourself:** `gr/stationary.py` (the three sweeps, the stopping rule and `iteration_matrix`; you will present the 3/4 law, so you must be able to explain every line)
 
 ## Goal

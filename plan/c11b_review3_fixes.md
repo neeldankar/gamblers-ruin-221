@@ -1,5 +1,7 @@
 # Checkpoint 3 fixes (chunk 11b): prompt and spec for Claude Code
 
+`review3_inputs/` was a temporary folder used during this step. Its files now live here: checkpoint3-fix-prompt.md is this file; sor-law-proof.md is `notes/proofs.md`, section 10; c09-cone-fem.py became `experiments/e09_cone.py`; test_c05_theorem.py is `tests/c05_stationary/test_c05_theorem.py`; test_c11b_edges.py is `tests/c11b_review3/test_c11b_edges.py`.
+
 Written in the Project chat on Nov 14, 2026 from `claude/review-triage-checkpoint3.md`. Every edit below was
 approved there. Where this file gives exact text, use it verbatim. Where it describes an edit, make the smallest
 change that does it and show the diff in your report.
@@ -239,7 +241,7 @@ the theory says" becomes "near the 3D order 4/3"; (9) the 3/4 law is a theorem.
 
 ### A6. tests
 
-`mv review3_inputs/test_c05_theorem.py tests/c05_stationary/`. `pytest -q` must give 513 passed, 42 skipped (470 + 43).
+`mv review3_inputs/test_c05_theorem.py tests/c05_stationary/`. `pytest -q` must give 513 passed, 42 skipped (470 + 43) (final: 521 passed, 43 skipped).
 
 ### Commit A
 
@@ -256,7 +258,7 @@ Build it from review3_inputs/c09-cone-fem.py: keep `lam1(V, m)` and `alpha(lam)`
 `--outdir` like every experiment; write `e09_cone.csv` through `save_results`, one row per domain with columns
 domain ("octant", "tetrahedron_vertex"), m_finest, lambda_finest, lambda_h2 (one Richardson step on the two
 finest meshes), lambda (two steps), alpha, lambda_exact (12 for the octant, NaN otherwise). Meshes m = 64, 128,
-256, 512 (full, about 10 s) and 16, 32, 64 (quick).
+256, 512 (full, about 10 s (final run, one Mac: 8.5 s) and 16, 32, 64 (quick).
 
 checks/check_c09.py: read ALPHA from e09_cone.csv (row tetrahedron_vertex) instead of the typed constant, and add
 the first three rows of the table below.
@@ -319,7 +321,7 @@ docstring. Nothing else in e09 changes.
 | e07_structured rms_random_tiny, N = 10 ... 640 | 0.7761, 0.8348, 0.8964, 0.9588, 1.0201, 1.0793, 1.1361 | 1e-3 relative | FAIL |
 | rms_random_tiny | increasing in N | | FAIL |
 | changes against ee2db14 (`check_all.py --baseline ee2db14`) | only: e09_alpha players 3 alpha_extrapolated; the e09_solvers rows whose status depends on the memory guard; the new column and the new CSV. e07_floor.csv must be bit-identical (added Nov 14 with Neel's approval: e07_floor keeps only the check-point omegas of cg_componentwise) | anything else that moves: stop and bring it to the Project chat | FAIL |
-| pytest -q | 521 passed, 42 skipped (513 + 8) | | FAIL |
+| pytest -q | 521 passed, 42 skipped (513 + 8) (final: 521 passed, 43 skipped) | | FAIL |
 | pipeline test (GR_PIPELINE=1) | passes with e09_cone included | | FAIL |
 
 Quick-run sanity (not a check row): e09_cone --quick gives lambda 38.44696 and alpha 5.72069 for the tetrahedron

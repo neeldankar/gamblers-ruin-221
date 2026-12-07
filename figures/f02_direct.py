@@ -1,6 +1,7 @@
 """Figure for chunk 2: fill, flops and setup time of the direct solvers against n, log-log.
 
-(a) nnz_chol_equiv with guides n^{3/2} and n log n; (b) flops with guides n^2 and n^{3/2}; (c) setup_time.
+(a) nnz_chol_equiv with guides n^{3/2} and n log n; (b) flops with guides n^2 and n^{3/2} (the CSV has flops only
+up to N = 800, and the panel says so); (c) setup_time. Laid out 2 x 2, the legend in the fourth cell.
 Color = method family, marker and line style = ordering. Reads results/e02_direct.csv only.
     python figures/f02_direct.py [--results DIR] [--outdir DIR]
 """
@@ -32,7 +33,7 @@ def guide(ax, n, f, anchor_n, anchor_y, label):
     y = anchor_y * f(n) / f(anchor_n)
     ax.plot(n, y, color=MUTED, linestyle=(0, (4, 3)), linewidth=1, zorder=1)
     ax.annotate(label, xy=(n[-1], y[-1]), xytext=(3, 0), textcoords="offset points", color=MUTED,
-                fontsize=8, va="center")
+                fontsize=9, va="center")
 
 
 def panel(ax, df, col, title, ylabel):
@@ -72,22 +73,25 @@ def main():
     df = pd.read_csv(pathlib.Path(args.results) / "e02_direct.csv")
     n = np.geomspace(df["n"].min(), df["n"].max(), 50)
 
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.8), dpi=150)
+    fig, grid = plt.subplots(2, 2, figsize=(7, 6.6), dpi=200)
+    axes = [grid[0, 0], grid[0, 1], grid[1, 0]]
     panel(axes[0], df, "nnz_chol_equiv", "(a) Cholesky-equivalent fill nnz(L)", "nnz(L)")
     guide(axes[0], n, lambda m: m**1.5, *anchor(df, "cholmod", "natural", "nnz_chol_equiv"), r"$n^{3/2}$")
     guide(axes[0], n, lambda m: m * np.log(m), *anchor(df, "cholmod", "metis", "nnz_chol_equiv"), r"$n \log n$")
 
-    panel(axes[1], df, "flops", "(b) flops = sum of squared column counts", "flops")
     fl = df.dropna(subset=["flops"])
+    panel(axes[1], df, "flops", f"(b) flops = sum of squared column\ncounts; recorded only up to N = {fl['N'].max()}",
+          "flops")
     m = np.geomspace(fl["n"].min(), fl["n"].max(), 50)
     guide(axes[1], m, lambda k: k**2, *anchor(df, "cholmod", "natural", "flops"), r"$n^2$")
     guide(axes[1], m, lambda k: k**1.5, *anchor(df, "cholmod", "metis", "flops"), r"$n^{3/2}$")
 
-    panel(axes[2], df, "setup_time", "(c) setup time\n(median of the timing repeats (5 in the final run))", "seconds")
+    panel(axes[2], df, "setup_time", "(c) setup time (median of the timing\nrepeats, 5 in the final run)", "seconds")
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=5, frameon=False, fontsize=9, labelcolor=INK)
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    grid[1, 1].axis("off")  # the fourth cell holds the legend
+    grid[1, 1].legend(handles, labels, loc="center", ncol=1, frameon=False, fontsize=9, labelcolor=INK)
+    fig.tight_layout()
 
     outdir = pathlib.Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)

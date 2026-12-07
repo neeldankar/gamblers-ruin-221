@@ -282,7 +282,7 @@ def checks_4b(of3, err, mech):
     # 4b-5. (N3_x_tiny - C) N^4
     want = [80, 160, 320]
     v = {N: (of3.loc[N, "N3_x_tiny"] - C) * N ** 4 for N in want if N in of3.index}
-    out.append(("(N3_x_tiny - C) N^4, N = 80, 160, 320",
+    out.append(("(N3_x_tiny - C) N^4, N = 80, 160, 320 (a weak check: the window cannot tell 34.39 from 34.32)",
                 "34.32, 34.37, 34.32 (true values 34.325, 34.375, 34.388; the last is already bent by the solver's "
                 "bias); in [34.2, 34.5]",
                 ", ".join(f"N={N}: {x:.3f}" for N, x in v.items()) + f" (C = {C:.11f})" if v else "no rows",
@@ -383,8 +383,8 @@ def red_flags(cond, err, pert, mech):
                 ", ".join(f"N={N}: {v:+.1e}" for N, v in devs.items()) if devs else "no rows",
                 bool(devs) and all(abs(v) <= 1e-3 for v in devs.values())))
     pred = (of3["data_term_tiny"] / (-(U / 4) * of3["cond_tiny"]) - 1).abs()
-    out.append(("info: data_term_tiny vs the exact prediction -(u/4) cond_tiny (no printed digits involved; "
-                "within 1e-12 relative)", f"max relative deviation {pred.max():.1e} over {len(pred)} N" if len(pred)
+    out.append(("info: consistency of the data-term formula (data_term_tiny and cond_tiny come from the same "
+                "solve): data_term_tiny = -(u/4) cond_tiny within 1e-12 relative", f"max relative deviation {pred.max():.1e} over {len(pred)} N" if len(pred)
                 else "no rows", bool(len(pred)) and bool((pred <= 1e-12).all())))
     d = err[(err["reference"] == "exact") & (err["method"] != "cg") & (err["N"] == 80)]
     big = d[d["solver_err_tiny"].abs() > d["data_term_tiny"].abs()]

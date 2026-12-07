@@ -9,7 +9,7 @@ Conventions (logged in notes/decisions.md, chunk 5):
   * "jacobi: rate_measured / rho_jacobi" and "gauss_seidel ... rate_measured / rho_gs_dense" use every b kind.
   * Fine-grid "best" iterations: the minimum over the fine grid; ties go to the smallest |offset|. "Fewer sweeps"
     is 1 - best / (iterations at offset 0).
-  * "rows with omega = 1.00" compare both iterations_ones and iterations_random with the gauss_seidel rows.
+  * "rows with omega = 1.00 (consistency, equal by construction)" compare both iterations_ones and iterations_random with the gauss_seidel rows.
   * Count rows: tolerance max(1% of the expected count, 1 sweep).
 """
 import argparse
@@ -207,7 +207,7 @@ def sweep_checks(sw, it):
                                                                                    "iterations"))
         ok &= abs(ko - go) <= 1 and abs(kr - gr) <= 1
         parts.append(f"N={N}: ones {ko} vs {go}, random {kr} vs {gr}")
-    out.append(("rows with omega = 1.00", "iterations equal the gauss_seidel counts in e05_iterations (same N and b); "
+    out.append(("rows with omega = 1.00 (consistency, equal by construction)", "iterations equal the gauss_seidel counts in e05_iterations (same N and b); "
                 "1 sweep", "; ".join(parts) + missing_text(lost_gs), status(ok, "FAIL", not lost_gs)))
 
     # 19-20. best iterations on the fine grid

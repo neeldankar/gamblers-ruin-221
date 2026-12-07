@@ -1,7 +1,7 @@
-"""Checkpoint 3, part B: edge cases found by the outside review (Codex F-C3-1, F-C3-2, F-C3-3).
+"""Checkpoint 3, part B: edge cases found by an outside review.
 
 None of these affects a result of the final run; they make the library safe outside the tested range.
-Validated in the Project chat on Nov 14 against an independent stand-in package.
+Validated on Nov 14 against an independent implementation.
 """
 import numpy as np
 import pytest

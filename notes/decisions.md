@@ -767,12 +767,12 @@
 - Results: full run from git e2f4ae7, 1 thread, about 10 min. check_c09 gives 20 PASS, 1 WARN, 0 FAIL, and no red flags.
   - Free memory at the start was 4915 MB, so workers were killed above 2949 MB. None was killed.
   - Skipped for memory: only splu (COLAMD) at N = 100. Its projected factor was 3.5 GB > 3 GB, from nnz 3.65e7
-    and 1.54e8 at N = 60 and 80. At N = 80 it took one 76 s run and peaked at 1828 MB.
+    and 1.54e8 at N = 60 and 80. At N = 80 it took one 76 s run and peaked at 1828 MB (from the Nov 11 run).
   - splu_mmd at N = 100 ran (205 s, one run): its projected factor was under 3 GB (nnz 2.81e8, 2.2 GB of values).
-    But its peak, 2944 MB, came within 5 MB of the kill line. On a machine with less free memory the guard would
+    But its peak, 2944 MB (from the Nov 11 run), came within 5 MB of the kill line. On a machine with less free memory the guard would
     have stopped it. This run is the reason the guard exists.
   - cholmod (METIS) nnz(L) is 8.0e6, 2.76e7 and 7.45e7 at N = 60, 80 and 100 (within 0.2% of the spec), with
-    slope 1.42. Peak memory is 240, 616 and 1463 MB, close to the reference's 0.2 / 0.65 / 1.7 GB now that each
+    slope 1.42. Peak memory is 240, 616 and 1463 MB (from the Nov 11 run), close to the reference's 0.2 / 0.65 / 1.7 GB now that each
     run has its own process.
   - WARN: the cholmod setup_s slope is 1.663 (setup 0.56, 2.24 and 7.75 s at N = 60, 80, 100), against
     [1.7, 2.6]. This is a timing row. This Mac factors N = 100 in 7.8 s against 73 s on the validation container,
@@ -1092,3 +1092,36 @@ Not done, still open: the expected-results tables with stale timings (c02, c03, 
 label fixes, a reference list, and new CSV columns for the outside-check numbers (the true N^3 x_tiny, the
 three-player N = 561 fill, an exact least-squares solve, an ICM scan over every N). Still to read: Young 1971
 ch. 13, Adams and Jordan 1986, Rohn 1989, the Alfa-Xue-Ye papers.
+
+## Repo cleanup before the report (Dec 7)
+
+The in-class final presentations were cancelled, so the only deliverable is the written report (one PDF, due
+Dec 18), and no code is submitted. The repository is public and is the source the report is written from, so it
+got a public-facing cleanup: its figures go into the report as they are.
+
+- Figures: the label fixes from the checkpoint 4 review (f02, f03_iterations, f04_tiny_error, f06, f07_accuracy,
+  f07_structured, f08_limit, f09_solvers, f10_bt_errors, f10_regression). The 12 report figures (f01, f02,
+  f03_iterations, f04_condition, f04_tiny_error, f04_mechanism, f05_iterations, f07_baselines, f07_accuracy,
+  f08_icm_map, f08_limit, docs/game.png) are about 7 in wide at 200 dpi, with every text at least 7.5 pt when
+  scaled to 6.5 in (mathtext sub- and superscripts excepted). Only presentation changed. f09_solvers adds hollow
+  markers for its single runs and a second SuperLU colour. docs/make_readme_figure.py matched the font name
+  "Inter" as a substring (it hit ".Hiragino Kaku Gothic Interface"), so it now matches the exact name and game.png
+  is drawn in DejaVu Sans on this Mac; the inline "10^-3" contour label no longer fits and is not drawn.
+- Checks: names and texts only, plus the two run-cost rows of check_all.py, which now describe the final run on
+  one Mac (1.33 h, band 0.67 to 2 h; 6292 MB in e04_errors, limit 8 GB). check_all's default baseline is ee2db14;
+  the changes row is named "values changed against the baseline (ee2db14)"; a missing run manifest is FAIL.
+  is_timing_or_memory now matches whole "_"-separated name parts, so cond_times_rtol, gs_gap_times_N4,
+  p1_second and icm_p1_second are compared (none changed). Rows that compare a column with the formula it was
+  computed from now say so (c01 jacobi_rate, c04 data term, c05 omega = 1, c07 true - own); the c04 K row says it
+  is a weak check.
+- Tests: names and texts only. Two refinement tests are named for the tolerance they assert (within 2u of exact;
+  within half an ulp of exact at N = 160), test_banded_fill_is_the_full_band is test_band_storage_count, and the
+  docstrings no longer name the Project chat or Codex. Still 521 passed, 43 skipped.
+- plan/: the private study-guide pointers ("Learn first") are removed, every Time line is marked as a planning
+  estimate, the stale timing and memory values in c02, c03, c06, c11 and c11b carry the final-run value beside
+  them, and c11b says where the review3_inputs files now live.
+- notes/references.md: rebuilt from the checked list; Malmuth-Harville (plan/c08) and Kershaw's matrix (plan/c03)
+  are added as "(details to confirm)".
+- README: status (presentations cancelled), result 5 (SOR) moved into the Stationary methods row, "How it was
+  built and checked", "Known limits", the other standard methods cited by name, and an MIT license.
+- Nothing under gr/, experiments/ or results/*.csv changed; the code hash is still 5a73f57.

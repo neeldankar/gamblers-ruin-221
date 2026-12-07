@@ -109,8 +109,8 @@ def test_all_three_methods_give_the_same_fit(fit_data, order):
 
 @pytest.mark.parametrize("order, max_residual", [("321", 5.638098e-06), ("312", 6.657670e-06), ("213", 3.796276e-02)])
 def test_fit_quality(fit_data, order, max_residual):
-    """The sextic fits 321 and 312 to about 1e-6 relative, but not 213: R_213 has a boundary layer at
-    A = 1, 2 (its largest residual is at (1, 1, 298))."""
+    """The sextic fits 321 and 312 to about 1e-6 relative, but not 213: R_213 has a corner singularity that
+    degrees 2 to 8 do not resolve (its largest residual is at (1, 1, 298))."""
     states, R, X = fit_data
     y = R[order]
     r = y - X @ extras.fit_svd(X, y)

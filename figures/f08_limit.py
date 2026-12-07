@@ -32,7 +32,7 @@ def main():
     df = pd.read_csv(pathlib.Path(args.results) / "e08_limit.csv").sort_values("N").set_index("N")
     Ns = [N for N in df.index if N // 2 in df.index]
 
-    fig, ax = plt.subplots(figsize=(7.5, 5.5), dpi=150)
+    fig, ax = plt.subplots(figsize=(7, 5.5), dpi=200)
     for o, color, marker in zip(ORDERS, COLORS, MARKERS):
         diff = [abs(df.loc[N, f"P{o}"] - df.loc[N // 2, f"P{o}"]) for N in Ns]
         partner = [p for p in ORDERS if p[2] == o[2] and p != o][0]
@@ -54,15 +54,15 @@ def main():
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel("N (chips)", color=INK)
     ax.set_ylabel("|P(N) - P(N/2)| at stacks (N/5, 3N/10, N/2)", color=INK)
-    ax.set_title("Exact order probabilities at fixed proportions converge like N$^{-4}$", color=INK,
-                 fontsize=10, loc="left")
+    ax.set_title("Exact order probabilities at fixed proportions converge at the observed rate 4\n"
+                 "(Diaconis and Ethier's conjecture)", color=INK, fontsize=10, loc="left")
     ax.grid(color=GRID, linewidth=0.8, which="major")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
         ax.spines[side].set_color(MUTED)
     ax.tick_params(colors=MUTED, which="both")
-    ax.legend(frameon=False, fontsize=8, labelcolor=INK, loc="lower left")
+    ax.legend(frameon=False, fontsize=9, labelcolor=INK, loc="lower left")
     fig.tight_layout()
     outdir = pathlib.Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)

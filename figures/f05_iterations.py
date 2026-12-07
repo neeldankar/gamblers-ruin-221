@@ -31,7 +31,7 @@ def main():
     every_b = pd.read_csv(pathlib.Path(args.results) / "e05_iterations.csv").sort_values("N")
     df = every_b[every_b["b_kind"] == "ones"]
 
-    fig, ax = plt.subplots(figsize=(7, 5), dpi=150)
+    fig, ax = plt.subplots(figsize=(7, 6), dpi=200)
     for method, (color, marker, label) in STYLE.items():
         d = df[df["method"] == method]
         ax.plot(d["N"], d["iterations"], color=color, marker=marker, linestyle="none", markersize=7,
@@ -58,10 +58,10 @@ def main():
         ax.spines[side].set_color(MUTED)
     ax.tick_params(colors=MUTED)
     ax.set_xlabel("N (chips)", color=INK)
-    ax.set_ylabel("sweeps to relative residual 1e-10 (b = 1; thin lines: SOR, other b)", color=INK)
+    ax.set_ylabel("sweeps to relative residual 1e-10\n(b = 1; thin lines: SOR, other b)", color=INK)
     ax.set_title("Stationary methods: O(N^2) sweeps for Jacobi and Gauss-Seidel, O(N) for SOR",
                  color=INK, fontsize=10, loc="left")
-    ax.legend(frameon=False, fontsize=8, labelcolor=INK, loc="upper left")
+    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK, loc="upper left", bbox_to_anchor=(-0.1, -0.1), ncol=2)  # below the axes
     fig.tight_layout()
     outdir = pathlib.Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)

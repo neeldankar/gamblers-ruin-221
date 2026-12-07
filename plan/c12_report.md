@@ -1,9 +1,8 @@
 # Chunk 12: Report and final slides
 
 - **Depends on:** chunk 11 (the final run)
-- **Learn first:** Theory Guide §10 (self-test questions); you should be able to answer every one
 - **Time:** 2-3 working sessions with Claude Code for the report, one in the Project chat for the slides;
-  no compute
+  no compute (planning estimate)
 - **Read this yourself:** every sentence. You present and defend this.
 
 ## Goal

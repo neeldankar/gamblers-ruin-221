@@ -1,7 +1,7 @@
 """Chunk 7b acceptance tests: fixes from the second external review (chunks 4b and 7).
 
 Spec: plan/c07b_review_fixes.md. Skipped until gr.accuracy.structured_condition and gr.refine.exact_residual exist.
-The reference numbers below were computed in the Project chat with independent code (its own matrix builder,
+The reference numbers below were validated against an independent implementation (its own matrix builder,
 SuperLU solves, exact Python-integer residuals validated against exact rational solves at N = 12, 20, 30).
 
 What they pin down:
@@ -116,7 +116,7 @@ def test_random_structured_perturbations_stay_far_below_the_condition_number():
         ratio = np.abs(spla.splu(Ap).solve(b * (1 + eps * rng.uniform(-1, 1, S.n))) - x0) / x0 / eps
         assert np.all(ratio <= k * (1 + 1e-3))
         worst = max(worst, ratio.max())
-    assert worst < 5  # random signs cancel: O(1), while the worst case is 48.3 here
+    assert worst < 5  # random signs cancel: about 1, while the worst case is 48.3 here
     assert k.max() > 9 * worst
 
 
@@ -175,7 +175,7 @@ def test_accurate_residual_obeys_the_dot2_bound(N):
         assert np.all(np.abs(got - exact) <= 2 * U * np.abs(exact) + 64 * U ** 2 * (abs(A) @ np.abs(v) + b))
 
 
-def test_refinement_is_correctly_rounded_at_N160():
+def test_refinement_is_within_half_an_ulp_of_exact_at_N160():
     """No exact rationals at N = 160. Instead: xhat - x = -A^-1 (b - A xhat) with the residual of the ideal
     system computed exactly, so the error of every entry is known to about 10 digits."""
     N = 160

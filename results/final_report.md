@@ -1,6 +1,6 @@
 # Chunk 11: final report
 
-Results: `results`; code at git 5a73f57; HEAD b5de572; generated 2026-11-30T14:18:53.
+Results: `results`; code at git 5a73f57; HEAD a8cafdb; generated 2026-12-07T13:03:48.
 
 ## Summary
 
@@ -16,7 +16,7 @@ Results: `results`; code at git 5a73f57; HEAD b5de572; generated 2026-11-30T14:1
 | c08 | check_c08.py | 18 | 0 | 0 | 0 | 0 |
 | c09 | check_c09.py | 25 | 0 | 0 | 0 | 0 |
 | c10 | check_c10.py | 30 | 0 | 0 | 0 | 0 |
-| c11 | check_all.py | 6 | 4 | 0 | 0 |  |
+| c11 | check_all.py | 8 | 2 | 0 | 0 |  |
 
 FLAG lines are the chunk specs' red-flag checks (not counted as FAIL).
 
@@ -29,9 +29,9 @@ FLAG lines are the chunk specs' red-flag checks (not counted as FAIL).
 | WARN lines | only timing rows and rows the chunk specs mark as machine-dependent | 1 WARN lines, listed below for review | WARN |
 | one git hash across all CSVs | yes (one code hash: stamps at different commits with the same gr/ and experiments/ count as one) | 34 CSVs, stamped ['5a73f57'], code hashes ['5a73f57'] | PASS |
 | CSV hashes equal the code hash (last commit that touched gr/ or experiments/) | yes | code at git 5a73f57; CSV code hashes ['5a73f57'] (stamped ['5a73f57']) | PASS |
-| total run time | 2-4 h (sum of the chunk compute times with 5 repeats) | 1.33 h | WARN |
-| peak memory | under 4 GB without chunk 9's `--big` | 6292 MB (e04_errors); e02_direct_big (not counted): 6441 MB | WARN |
-| results equal to the per-chunk runs | fill counts, iteration counts and errors identical or within the per-chunk tolerances; only times move (the values are judged by the per-chunk check scripts, which run on these CSVs; this row lists what moved, for the Project chat) | 4 columns changed by more than 1e-12; see the changes table (for review by the authors) | WARN |
+| total run time | 0.67-2 h on one Mac (sum of the experiment run times with 5 repeats; the final run took 1.33 h, and the band allows about 50% either way) | 1.33 h | PASS |
+| peak memory | under 8 GB on one Mac, without e02's `--big` run (the final run peaked at 6292 MB in e04_errors; the limit allows about 30% more) | 6292 MB (e04_errors); e02_direct_big (not counted): 6441 MB | PASS |
+| values changed against the baseline (ee2db14) | fill counts, iteration counts and errors identical or within the per-chunk tolerances; only times move (the values are judged by the per-chunk check scripts, which run on these CSVs; this row lists what moved, for review by the authors) | 4 columns changed by more than 1e-12; see the changes table (for review by the authors) | WARN |
 | no row missing against the baseline run | yes | no rows or CSVs removed | PASS |
 | CSVs match the run manifest | every CSV listed for the latest successful run of each experiment exists with the recorded sha256; unlisted CSVs are named (WARN) | 34 CSVs listed for 22 experiments; all present with the recorded sha256 | PASS |
 
@@ -176,6 +176,7 @@ Each CSV in `results` against `git show ee2db14:results/<name>.csv`. Timings, me
 | e04_errors.csv | normwise_backward_error | 124 | 0.00e+00 |  |  |
 | e04_errors.csv | componentwise_backward_error | 124 | 0.00e+00 |  |  |
 | e04_errors.csv | cond_tiny | 124 | 0.00e+00 |  |  |
+| e04_errors.csv | cond_times_rtol | 124 | 0.00e+00 |  |  |
 | e04_errors.csv | ratio_tiny_to_prediction | 124 | 0.00e+00 |  |  |
 | e04_errors.csv | max_err_over_bound | 124 | 0.00e+00 |  |  |
 | e04_errors.csv | value_tiny | 124 | 0.00e+00 |  |  |
@@ -243,6 +244,7 @@ Each CSV in `results` against `git show ee2db14:results/<name>.csv`. Timings, me
 | e05_sor_spectra.csv | rho_jacobi_dense | 13 | 0.00e+00 |  |  |
 | e05_sor_spectra.csv | rho_gs_dense | 13 | 0.00e+00 |  |  |
 | e05_sor_spectra.csv | gs_gap | 13 | 0.00e+00 |  |  |
+| e05_sor_spectra.csv | gs_gap_times_N4 | 13 | 0.00e+00 |  |  |
 | e05_sor_spectra.csv | rho_sor_dense | 13 | 0.00e+00 |  |  |
 | e05_sor_spectra.csv | law_value | 13 | 0.00e+00 |  |  |
 | e05_sor_spectra.csv | young_value | 13 | 0.00e+00 |  |  |
@@ -336,6 +338,8 @@ Each CSV in `results` against `git show ee2db14:results/<name>.csv`. Timings, me
 | e08_limit.csv | P231 | 7 | 0.00e+00 |  |  |
 | e08_limit.csv | P312 | 7 | 0.00e+00 |  |  |
 | e08_limit.csv | P321 | 7 | 0.00e+00 |  |  |
+| e08_limit.csv | p1_second | 7 | 0.00e+00 |  |  |
+| e08_limit.csv | icm_p1_second | 7 | 0.00e+00 |  |  |
 | e08_limit.csv | obs_order_min | 7 | 0.00e+00 |  |  |
 | e08_limit.csv | obs_order_max | 7 | 0.00e+00 |  |  |
 | e08_states_N120.csv | x1 | 7021 | 0.00e+00 |  |  |

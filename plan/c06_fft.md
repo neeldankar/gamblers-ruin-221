@@ -1,8 +1,7 @@
 # Chunk 6: FFT fast solver
 
 - **Depends on:** chunk 1 (`gr.spectrum.kappa2` sets the error scale)
-- **Learn first:** Theory Guide §7 (fast solvers) and §4 (model problems and exact spectra; the same method of images gave chunk 1's eigenvalue formula)
-- **Time:** build 30-45 min · compute about 1-2 min (peak memory about 2.5 GB at N = 1600) · your review about 1 h · plug in: no
+- **Time:** build 30-45 min · compute about 1-2 min (peak memory about 2.5 GB at N = 1600) · your review about 1 h · plug in: no (planning estimate)
 - **Read this yourself:** `gr/fft_solver.py` (short; the reflection group and the symbol are the whole idea)
 
 ## Goal
@@ -91,9 +90,9 @@ soft timing check (N = 400 in under 5 s).
 | min_p123 x N^3 | 4.5598 (at the state (N - 2, 1, 1)) | 0.001 | FAIL |
 | p123_reldiff at N = 800 | 1e-8 to 1e-4 (two reference implementations: 6e-7 and 2e-6; about 1e-11 at N = 50) | | WARN |
 | p123_reldiff at N = 800 / p123_reldiff at N = 50 | above 100 (measured 3e4 and 4e5; single steps in N can dip) | | WARN |
-| slope of log(seconds_fft) against log(n), N >= 200 | 0.95 to 1.3 (n log n gives about 1.1; two reference implementations measured 1.09 and 1.14) | | WARN |
-| seconds_fft at N = 1600 | under 10 s (measured 2.7 to 4.3 s on a slow 2-core machine) | | WARN |
-| speedup at N = 400 and 800 | at least 3 (measured 4.6 and 4.4 with complex FFTs; an rfft2 version was 1.6 to 3.6 times faster still) | | WARN |
+| slope of log(seconds_fft) against log(n), N >= 200 | 0.95 to 1.3 (n log n gives about 1.1; two reference implementations measured 1.09 and 1.14) (final run, one Mac: 1.10) | | WARN |
+| seconds_fft at N = 1600 | under 10 s (measured 2.7 to 4.3 s on a slow 2-core machine) (final run, one Mac: 1.31 s) | | WARN |
+| speedup at N = 400 and 800 | at least 3 (measured 4.6 and 4.4 with complex FFTs; an rfft2 version was 1.6 to 3.6 times faster still) (final run, one Mac: 11.0 and 20.8) | | WARN |
 
 Why p123_reldiff grows (most likely): the FFT's absolute error is spread over the whole grid, so the
 smallest entries carry the largest relative error. At N = 12 and 16, against exact rationals, splu gets every entry to

@@ -1,20 +1,24 @@
 # Project plan: chunks for Claude Code
 
+These are the build specs, written before each part was built. Numbers in them are planning values unless
+marked as from the final run; the final numbers are in `results/` and the README.
+
 Every chunk has a spec in this folder (`plan/cNN_*.md`) and acceptance tests in `tests/cNN_*/`.
 The tests were written and checked against an independent reference implementation before you
 started, so a correct implementation passes them. They are skipped until the chunk's module exists.
 
 ## The loop for each chunk
 
-1. **Learn first** (optional but recommended): the Theory Guide sections listed at the top of the spec.
-2. **Run it in Claude Code**, from the repo root:
+During the project each spec also named sections of a private study guide, which is not part of this repository.
+
+1. **Run it in Claude Code**, from the repo root:
    > Do chunk NN. Read CLAUDE.md and plan/cNN_*.md, then follow the spec exactly.
-3. Claude Code builds the module(s) in the spec, makes `pytest tests/c00_core tests/cNN_*` pass, runs
+2. Claude Code builds the module(s) in the spec, makes `pytest tests/c00_core tests/cNN_*` pass, runs
    the experiment script(s), writes `checks/check_cNN.py` from the spec's "Expected results" table,
    runs it, saves the report to `results/cNN_report.md`, logs decisions in `notes/decisions.md`, and
    commits.
-4. **You** read the report and the module code the spec marks "read this yourself".
-5. **Paste `results/cNN_report.md` into the Claude Project chat** for a sanity check. Anything marked
+3. **You** read the report and the module code the spec marks "read this yourself".
+4. **Paste `results/cNN_report.md` into the Claude Project chat** for a sanity check. Anything marked
    WARN or FAIL, or anything in the spec's "Red flags" list, goes there before you move on.
 
 ## Rules (also in CLAUDE.md)

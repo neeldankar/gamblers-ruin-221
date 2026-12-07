@@ -1,7 +1,8 @@
 """Figure for chunk 6: the FFT solver against splu.
 
-Left: seconds_fft and seconds_splu against n (log-log), with an n log n guide line through the largest FFT point.
-Right: p123_reldiff = |x_fft / x_splu - 1| at the smallest P(123), state (N-2, 1, 1), against N.
+Left: seconds_fft and seconds_splu against n (log-log), with an n log n guide line drawn a factor 2 above the
+largest FFT point.
+Right: p123_reldiff (markers only) = |x_fft / x_splu - 1| at the smallest P(123), state (N-2, 1, 1), against N.
 Reads results/e06_fft.csv only.
     python figures/f06_fft.py [--results DIR] [--outdir DIR]
 """
@@ -52,14 +53,15 @@ def main():
     ax1.legend(frameon=False, fontsize=8, labelcolor=INK, loc="upper left")
 
     rd = df.dropna(subset=["p123_reldiff"])
-    ax2.plot(rd["N"], rd["p123_reldiff"], color=BLUE, marker="o", linewidth=2)
+    ax2.plot(rd["N"], rd["p123_reldiff"], color=BLUE, marker="o", linestyle="none")  # markers only
     style(ax2)
     ax2.set_xticks(rd["N"])
     ax2.set_xticklabels([str(N) for N in rd["N"]])
     ax2.minorticks_off()
     ax2.set_xlabel("N (chips)", color=INK)
     ax2.set_ylabel("|x_fft / x_splu - 1| at state (N-2, 1, 1)", color=INK)
-    ax2.set_title("FFT vs splu at the smallest P(123)", color=INK, fontsize=10, loc="left")
+    ax2.set_title("FFT vs splu at the smallest P(123)\n(one FFT implementation; order of magnitude only)", color=INK,
+                  fontsize=10, loc="left")
 
     fig.tight_layout()
     outdir = pathlib.Path(args.outdir)

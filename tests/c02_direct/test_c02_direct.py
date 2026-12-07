@@ -99,7 +99,8 @@ def test_bandwidth_is_N_minus_2(N):
 
 
 @pytest.mark.parametrize("N", [5, 10, 30, 60])
-def test_banded_fill_is_the_full_band(N):
+def test_band_storage_count(N):
+    """Band storage holds the full band, which is larger than the factor's fill (that fills the envelope)."""
     S, A = problem(N)
     n, p = S.n, N - 2
     assert direct.factorize(A, "banded_cholesky", "natural").nnz == n * (p + 1) - p * (p + 1) // 2

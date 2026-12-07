@@ -26,7 +26,7 @@ def main():
     df = pd.read_csv(pathlib.Path(args.results) / "e01_conditioning.csv").sort_values("N")
     limit = 9 / (8 * math.pi**2)
 
-    fig, ax = plt.subplots(figsize=(6, 3.6), dpi=150)
+    fig, ax = plt.subplots(figsize=(6, 3.6), dpi=200)
     ax.axhline(limit, color=MUTED, linestyle="--", linewidth=1.2)
     ax.annotate(r"limit $9/(8\pi^2) \approx 0.11399$", xy=(df["N"].max(), limit), xytext=(0, -10),
                 textcoords="offset points", color=MUTED, fontsize=9, ha="right", va="top")

@@ -34,7 +34,7 @@ def main():
     d = err[err["N"] == N]
     cg = d[d["method"] == "cg"]
 
-    fig, ax = plt.subplots(figsize=(7.5, 5), dpi=150)
+    fig, ax = plt.subplots(figsize=(7, 6), dpi=200)
     for kind, (color, marker) in STYLE.items():
         e = cg[cg["kind"] == kind].sort_values("rtol")
         if len(e):
@@ -48,7 +48,8 @@ def main():
     dt = d["data_term_tiny"].abs()
     if len(dt):
         ax.axhline(float(dt.iloc[0]), color=MUTED, linewidth=1.5, linestyle=(0, (5, 2)), zorder=2,
-                   label=rf"stored-data term (u/4) cond$_{{tiny}}$: accuracy of the reference ({float(dt.iloc[0]):.1e})")
+                   label=f"data term (u/4) cond_tiny: distance of the stored solution"
+                         f"\nfrom the true probability ({float(dt.iloc[0]):.1e})")
     ab = cond[(cond["N"] == N) & (cond["event"] == "out_first_3")]["aposteriori_bound"]
     if len(ab):
         ax.axhline(float(ab.iloc[0]), color=INK, linewidth=1.2, linestyle=(0, (1, 2)), zorder=2,
@@ -70,7 +71,8 @@ def main():
     for side in ("left", "bottom"):
         ax.spines[side].set_color(MUTED)
     ax.tick_params(colors=MUTED, which="both")
-    ax.legend(frameon=False, fontsize=8, labelcolor=INK, loc="upper right")
+    # below the axes, as large as the axis labels
+    ax.legend(frameon=False, fontsize=10, labelcolor=INK, loc="upper left", bbox_to_anchor=(-0.1, -0.13))
     fig.tight_layout()
     outdir = pathlib.Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)

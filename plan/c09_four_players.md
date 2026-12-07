@@ -2,11 +2,9 @@
 
 - **Depends on:** chunks 2 and 3 (direct and Krylov solvers, timing and memory conventions); chunk 1 for
   `gr.runlog`
-- **Learn first:** Theory Guide §3 (sparse direct methods: why fill explodes in 3D) and §6 (Krylov
-  methods: CG with an algebraic multigrid preconditioner)
 - **Time:** build 60-90 min · compute 15-30 min (full; `--big` adds 15-20 min), about 1 min (`--quick`) ·
   your review about 1.5 h · plug in: yes · peak memory about 2.5 GB (5-6 GB with `--big`; do not use
-  `--big` on an 8 GB machine)
+  `--big` on an 8 GB machine) (planning estimate)
 - **Read this yourself:** `gr/four.py`, especially `build_lumped` (why sorting the first three stacks
   gives an exact smaller chain) and the two-line derivation of A (6 x1 x2 x3 x4) = e2
 

@@ -1,9 +1,8 @@
 # Chunk 2: Direct solvers, fill-in and orderings
 
 - **Depends on:** chunk 1 (uses `gr.runlog` and `gr.spectrum.kappa_inf`)
-- **Learn first:** Theory Guide §2 (Gaussian elimination and Cholesky) and §3 (sparse direct methods)
 - **Time:** build 45-60 min · compute 10-20 min (full), under 1 min (`--quick`) · your review about 1.5 h ·
-  plug in: yes for the full run · peak memory about 3 GB (SuperLU with COLAMD at N = 1200)
+  plug in: yes for the full run · peak memory about 3 GB (SuperLU with COLAMD at N = 1200) (planning estimate)
 - **Read this yourself:** `gr/direct.py`, especially the band storage and why `splu`'s fill count is
   exactly twice the Cholesky count
 
@@ -115,9 +114,9 @@ should match on your Mac to within a few percent, and times will differ.
 | nnz at N = 1200: (COLAMD / 2) / metis | 2.41 | in [1.8, 3.0] | WARN |
 | err_over_kappa_u, every row with N >= 100 | 0.07-0.33 (data term 0.1875 plus a solver part of either sign) | in [0.02, 1] WARN; above 10 FAIL | WARN/FAIL |
 | backward_error, every row | 2-15 u (2e-16 to 2e-15) | above 50 u WARN; above 1e-13 FAIL | WARN/FAIL |
-| solve_time / setup_time, splu and cholmod, N >= 400 | 0.01-0.04 | below 0.1 | WARN |
-| setup_time, cholmod amd, N = 1200 | about 11 s here | 2-30 s | WARN |
-| setup_time exponent, cholmod nesdis, N = 400-1600 | about 1.24 here | in [1.0, 1.7] | WARN |
+| solve_time / setup_time, splu and cholmod, N >= 400 | 0.01-0.04 (final run, one Mac: 0.0061 to 0.093) | below 0.1 | WARN |
+| setup_time, cholmod amd, N = 1200 | about 11 s here (final run, one Mac: 1.90 s) | 2-30 s | WARN |
+| setup_time exponent, cholmod nesdis, N = 400-1600 | about 1.24 here (final run, one Mac: 1.15) | in [1.0, 1.7] | WARN |
 
 Reference fill counts (nnz_chol_equiv) to compare by eye:
 
