@@ -52,9 +52,9 @@ things). "Compute" is how long the experiment scripts run. Plug in whenever comp
 | 9 | Four players | 2, 3 | 60-90 min | 15-30 min, ~2.5 GB (`--big`: +15-20 min, 5-6 GB) | yes | Nov 30-Dec 3 |
 | 10 | Extras (optional): regression, unequal skill | 8, 3 | 30-60 min | 2-5 min | no | Dec 4-5 |
 | 11 | Final benchmark run and figures | all | 45-60 min | 2-4 h | yes (overnight) | Dec 6 |
-| 12 | Report and final slides | 11 | 2-3 sessions | none | no | Dec 7-14 |
+| 12 | Report (final slides dropped) | 11 | 2-3 sessions | none | no | Dec 7-14 |
 
-Final talk Dec 15, report Dec 18.
+Final talk Dec 15 (cancelled, so no slides), report Dec 18 (done, in [`report/`](../report)).
 
 ## Conventions every chunk follows
 

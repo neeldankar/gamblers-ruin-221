@@ -1125,3 +1125,17 @@ got a public-facing cleanup: its figures go into the report as they are.
 - README: status (presentations cancelled), result 5 (SOR) moved into the Stationary methods row, "How it was
   built and checked", "Known limits", the other standard methods cited by name, and an MIT license.
 - Nothing under gr/, experiments/ or results/*.csv changed; the code hash is still 5a73f57.
+
+## Chunk 12: the report (Dec 10)
+
+- The in-class final presentations were cancelled, so no slides were made; the written report is the only
+  deliverable.
+- The report was written in LaTeX in a Claude Project chat; the source is kept outside the repo. Its numbers are
+  typed in the text and were checked against `results/*.csv` with a numbers-ledger script, in place of the
+  `make_numbers.py` macros and `checks/check_report.py` that plan/c12_report.md asked for. The spec now says so
+  at the top.
+- One external review by a fresh AI session that had not seen the report written, before the final edits by
+  Neel and David.
+- The submitted PDF (15 pages) is in `report/`; report/README.md, the top-level README and plan/README.md no
+  longer say the report is coming.
+- Nothing under gr/, experiments/ or results/*.csv changed; the code hash is still 5a73f57.

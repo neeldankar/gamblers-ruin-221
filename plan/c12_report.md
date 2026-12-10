@@ -1,5 +1,10 @@
 # Chunk 12: Report and final slides
 
+> **Status (Dec 10): superseded in part.** The final presentation (Dec 15) was cancelled, so no slides were
+> made. The report was written in LaTeX (source kept outside the repo) with hand-typed numbers, each checked
+> against `results/*.csv` by a numbers-ledger script outside the repo, instead of `make_numbers.py`,
+> `numbers.tex` and `checks/check_report.py`. The report itself is in [`report/`](../report).
+
 - **Depends on:** chunk 11 (the final run)
 - **Time:** 2-3 working sessions with Claude Code for the report, one in the Project chat for the slides;
   no compute (planning estimate)

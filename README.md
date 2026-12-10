@@ -9,9 +9,9 @@ Math 221 (Advanced Matrix Computations), UC Berkeley, Fall 2026. Neel Dankar and
 ## Status
 
 - Code, experiments, results and checks are final: results commit `4ceaac1`, code commit `5a73f57`.
-- Progress report: Dec 4, presented in class. Slides: [`docs/progress_report_dec4.pdf`](docs/progress_report_dec4.pdf).
-- The in-class final presentations were cancelled. The written report (PDF) is due Dec 18 and will be added to
-  [`report/`](report) when it is submitted.
+- Progress report: Dec 4, presented in class by David. Slides: [`docs/progress_report_dec4.pdf`](docs/progress_report_dec4.pdf).
+- The in-class final presentations were cancelled. The written report is final:
+  [`report/Math_221_Final_Project_Neel_Dankar_David_Heli_Collin.pdf`](report/Math_221_Final_Project_Neel_Dankar_David_Heli_Collin.pdf).
 
 ![The game and one of its answers](docs/game.png)
 
@@ -149,7 +149,7 @@ cannot check the stamps and says so (WARN).
 | [`notes/decisions.md`](notes/decisions.md) | The decision log: what was tried, what was decided and why, chunk by chunk |
 | [`notes/references.md`](notes/references.md) | The reference list, built from the citations in this README and in `proofs.md` |
 | [`plan/`](plan) | `README.md` (chunk index, the loop, conventions) and the spec of every chunk (`cNN_*.md`): goal, method, expected results with tolerances; `c12_report.md` is the spec for the report |
-| [`report/`](report) | The written report (added after Dec 18) and its outline ([`README.md`](report/README.md)) |
+| [`report/`](report) | The written report (PDF) and a [`README.md`](report/README.md) |
 | [`docs/`](docs) | The README figure (`game.png`), the script that draws it (`make_readme_figure.py`), and the Dec 4 progress slides (`progress_report_dec4.pdf`, as presented) |
 
 ## How it was built and checked
@@ -165,6 +165,9 @@ and decided what went into the results. AI tools did most of the writing and cod
   being built (Claude models; OpenAI's Codex also reviewed checkpoint 3). Each main result was recomputed by
   at least one reviewer with separate code; their corrections are in the specs, the decision log and this
   README.
+- The report was drafted by Claude from the final results and our outline; every number in it was checked
+  against `results/*.csv` by a script. A fresh AI session that had not seen it written reviewed the text, and we
+  revised and approved the final version.
 
 The project was built in 15 parts. Each has a written spec with expected values, tests written and validated
 before the code, and a check script. Headline numbers were recomputed with separate code: exact rational solves
