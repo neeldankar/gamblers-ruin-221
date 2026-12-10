@@ -1,6 +1,6 @@
 # Report
 
-The written report for Math 221 (Fall 2026, Prof. Ming Gu), submitted Dec 18: "Tiny Probabilities in
+The written report for Math 221 (Fall 2026, Prof. Ming Gu), due Dec 18: "Tiny Probabilities in
 Three-Player Gambler's Ruin: Conditioning, Stopping Rules and Accurate Solvers", Neel Dankar and David Heli
 Collin, 15 pages.
 
